@@ -23,6 +23,29 @@ pnpm dev     # http://localhost:3000
 Boshqa buyruqlar: `pnpm build`, `pnpm start`, `pnpm lint`.
 Talab: Node 20+.
 
+### Deploy
+
+Ikkita muhit o'zgaruvchisi kerak:
+
+| O'zgaruvchi | Qiymat |
+| --- | --- |
+| `AUTH_SECRET` | `openssl rand -base64 32` bilan yaratilgan kalit |
+| `AUTH_URL` **yoki** `AUTH_TRUST_HOST` | pastga qarang |
+
+**`AUTH_URL` albatta sxema bilan yoziladi** — `https://` siz bo'lsa NextAuth
+uni `new URL()` ga uzatib, "Invalid URL" xatosini beradi. Bu tekshiruv har bir
+so'rovda (`proxy.ts`) ishlagani uchun butun sayt ochilmay qoladi:
+
+```
+AUTH_URL=https://minimarketm.netlify.app     ✅
+AUTH_URL=minimarketm.netlify.app             ❌ Invalid URL
+```
+
+Preview deploy'larda domen har safar o'zgaradi, shuning uchun `AUTH_URL` o'rniga
+**`AUTH_TRUST_HOST=true`** qo'yish qulayroq — manzil so'rov sarlavhalaridan
+olinadi. NextAuth Vercel va Cloudflare Pages'ni o'zi tanib oladi, Netlify esa
+bu ro'yxatda yo'q, shuning uchun ikkitadan biri majburiy.
+
 ### Sinov foydalanuvchilari
 
 Login sahifasida bu ma'lumotlar tugma sifatida ham chiqadi — bosilsa maydonlar
