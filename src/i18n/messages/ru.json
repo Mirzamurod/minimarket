@@ -32,6 +32,7 @@
   },
   "search": {
     "recent": "Последние запросы",
+    "suggestions": "Подсказки",
     "clearHistory": "Очистить историю",
     "removeItem": "Удалить",
     "categories": "Категории",

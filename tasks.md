@@ -89,7 +89,7 @@ savat tozalanadi → **Buyurtmalarim**. Manzil/to'lov formalari yo'q.
 
 ---
 
-## 4. Qidiruv dropdown (Uzum uslubi) — 3 blok
+## 4. Qidiruv dropdown (Uzum uslubi) — 4 blok
 
 **Fokus + input bo'sh:** oxirgi 5 qidiruv (har birida "×", pastda "Tarixni tozalash").
 Tarix ham bo'lmasa — turkum chiplari (mobil to'liq ekranda).
@@ -98,8 +98,11 @@ Tarix ham bo'lmasa — turkum chiplari (mobil to'liq ekranda).
 
 1. **Oxirgi qidiruvlar** — tarixdan faqat `q` ga mos keladiganlari.
    **Mos keluvchisi bo'lmasa — blok umuman ko'rsatilmaydi.**
-2. **Turkumlar** — maks. **4 ta** (`Elektronika › Smartfonlar` ko'rinishida).
-3. **Tovarlar** — maks. **4 ta**, desktopda 2 ustunli gridda.
+2. **Takliflar** — maks. **6 ta** tayyor qidiruv iborasi: avval brend + turkum
+   juftliklari (`Apple quloqchinlar`), keyin tovar nomlari. Yozilgan qismdan
+   keyingi bo'lak qalin.
+3. **Turkumlar** — maks. **4 ta** (`Elektronika › Smartfonlar` ko'rinishida).
+4. **Tovarlar** — maks. **4 ta**, desktopda 2 ustunli gridda.
 
 Natija yo'q → "Hech narsa topilmadi". `Enter` → `/catalog?q=...`.
 Klaviatura: ↑↓ tanlash, `Enter` ochish, `Esc` yopish + ARIA combobox.
@@ -143,7 +146,7 @@ Tamoyil: **chiroyli, lekin ortiqchasiz.**
 
 ### 2-bosqich — interfeys
 
-- [x] Header: mega-menyu (butun content kengligida) + 3 blokli qidiruv
+- [x] Header: mega-menyu (butun content kengligida) + 4 blokli qidiruv
 - [x] Store'lar: wishlist, cart, search-history, orders (`byUser` + `persist`)
 - [x] Home, Katalog, Tovar, Sevimlilar, Savat + checkout modali
 - [x] `/auth/signin` (RHF + zod, telefon maskasi, demo user tugmalari)

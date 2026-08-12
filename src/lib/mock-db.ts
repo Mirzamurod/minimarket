@@ -224,9 +224,57 @@ export function getHomeSections() {
 // Qidiruv taklifi (dropdown uchun): maks. 4 kategoriya + 4 tovar
 // ---------------------------------------------------------------------------
 
+/** Takliflar ro'yxatidagi iboralar soni */
+const SUGGEST_QUERY_LIMIT = 6;
+
+/**
+ * Qidiruv qatoriga yoziladigan tayyor iboralar.
+ *
+ * Ikki manbadan yig'iladi:
+ *  1. brend + sub-turkum ("Apple quloqchinlar") — foydalanuvchi brendni yozsa,
+ *     u qaysi bo'limlarda uchrashini bir qarashda ko'radi;
+ *  2. tovar nomlari — qolgan joylarni to'ldiradi.
+ *
+ * Birinchisi oldinda, chunki u pastdagi tovar kartalarini takrorlamaydi va
+ * qidiruvni toraytirishga yordam beradi.
+ */
+function suggestQueries(matched: Product[], query: string): string[] {
+  const result: string[] = [];
+  const seen = new Set<string>();
+
+  const push = (value: string) => {
+    const key = normalize(value);
+    if (!key || seen.has(key) || result.length >= SUGGEST_QUERY_LIMIT) return;
+    seen.add(key);
+    result.push(value);
+  };
+
+  // Brend so'rovga mos kelsa — o'sha brend uchraydigan turkumlar bilan juftlaymiz
+  const brandCategoryPairs = new Map<string, Set<string>>();
+  for (const product of matched) {
+    if (!matchesAny([product.brand], query)) continue;
+    const category = getCategory(product.categoryId);
+    if (!category) continue;
+    if (!brandCategoryPairs.has(product.brand)) {
+      brandCategoryPairs.set(product.brand, new Set());
+    }
+    brandCategoryPairs.get(product.brand)!.add(category.name.uz);
+  }
+
+  for (const [brand, categories] of brandCategoryPairs) {
+    for (const category of categories) {
+      push(`${brand} ${category.toLowerCase()}`);
+    }
+  }
+
+  for (const product of matched) push(product.title.uz);
+
+  return result;
+}
+
 export function suggest(q: string): SearchSuggestResponse {
   const query = normalize(q);
-  if (!query) return { categories: [], products: [] };
+  if (!query) return { queries: [], categories: [], products: [] };
 
   const matchedCategories = categories
     .filter((c) => matchesAny([c.name.uz, c.name.ru], query))
@@ -240,20 +288,24 @@ export function suggest(q: string): SearchSuggestResponse {
       parentName: c.parentId ? (getCategory(c.parentId)?.name ?? null) : null,
     }));
 
-  const matchedProducts = sortProducts(
+  const matched = sortProducts(
     products.filter((p) => productMatchesQuery(p, query)),
     "relevance",
-  )
-    .slice(0, 4)
-    .map((p) => ({
-      id: p.id,
-      slug: p.slug,
-      title: p.title,
-      price: p.price,
-      images: p.images,
-    }));
+  );
 
-  return { categories: matchedCategories, products: matchedProducts };
+  const matchedProducts = matched.slice(0, 4).map((p) => ({
+    id: p.id,
+    slug: p.slug,
+    title: p.title,
+    price: p.price,
+    images: p.images,
+  }));
+
+  return {
+    queries: suggestQueries(matched, query),
+    categories: matchedCategories,
+    products: matchedProducts,
+  };
 }
 
 // ---------------------------------------------------------------------------

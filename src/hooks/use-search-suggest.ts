@@ -5,7 +5,11 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
 import type { SearchSuggestResponse } from "@/types";
 
-const EMPTY: SearchSuggestResponse = { categories: [], products: [] };
+const EMPTY: SearchSuggestResponse = {
+  queries: [],
+  categories: [],
+  products: [],
+};
 
 /** Qiymat o'zgarishini kechiktirish — har harfda so'rov ketmasligi uchun */
 export function useDebounced<T>(value: T, ms = 300): T {

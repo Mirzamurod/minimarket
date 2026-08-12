@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { SearchField, Spinner, cn } from "@heroui/react";
-import { ArrowUpRight, Clock, Search, Tag, X } from "lucide-react";
+import { ArrowUpLeft, ArrowUpRight, Clock, Search, Tag, X } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { CategoryIcon } from "@/components/common/category-icon";
 import { useSearchSuggest } from "@/hooks/use-search-suggest";
@@ -32,9 +32,27 @@ import type { CategoryTree, Locale, SearchSuggestResponse } from "@/types";
 
 type NavItem =
   | { kind: "history"; query: string }
+  | { kind: "query"; query: string }
   | { kind: "category"; slug: string }
   | { kind: "product"; slug: string }
   | { kind: "all"; query: string };
+
+/**
+ * Taklifning yozilgan qismidan keyingi bo'lagini qalinlashtiradi —
+ * foydalanuvchi nima "qo'shilishini" darhol ko'radi (Google/Uzum naqshi).
+ */
+function highlightTail(label: string, query: string) {
+  const at = label.toLowerCase().indexOf(query.toLowerCase());
+  if (at === -1) return label;
+
+  const end = at + query.length;
+  return (
+    <>
+      {label.slice(0, end)}
+      <span className="font-semibold">{label.slice(end)}</span>
+    </>
+  );
+}
 
 export function SearchBar({
   className,
@@ -83,13 +101,14 @@ export function SearchBar({
   );
 
   const suggest: SearchSuggestResponse = useMemo(
-    () => (query ? data : { categories: [], products: [] }),
+    () => (query ? data : { queries: [], categories: [], products: [] }),
     [query, data],
   );
 
   // Klaviatura navigatsiyasi uchun tekis ro'yxat — ekrandagi tartibda
   const navItems = useMemo<NavItem[]>(() => {
     const items: NavItem[] = recent.map((q) => ({ kind: "history", query: q }));
+    suggest.queries.forEach((q) => items.push({ kind: "query", query: q }));
     suggest.categories.forEach((c) =>
       items.push({ kind: "category", slug: c.slug }),
     );
@@ -136,6 +155,7 @@ export function SearchBar({
   const activate = (item: NavItem) => {
     switch (item.kind) {
       case "history":
+      case "query":
         setValue(item.query);
         goToSearch(item.query);
         break;
@@ -173,6 +193,7 @@ export function SearchBar({
 
   const hasResults =
     recent.length > 0 ||
+    suggest.queries.length > 0 ||
     suggest.categories.length > 0 ||
     suggest.products.length > 0;
 
@@ -184,8 +205,10 @@ export function SearchBar({
   // Blok ichidagi qator ro'yxatdagi nechanchi element ekanini hisoblash
   const indexOf = {
     history: (i: number) => i,
-    category: (i: number) => recent.length + i,
-    product: (i: number) => recent.length + suggest.categories.length + i,
+    query: (i: number) => recent.length + i,
+    category: (i: number) => recent.length + suggest.queries.length + i,
+    product: (i: number) =>
+      recent.length + suggest.queries.length + suggest.categories.length + i,
   };
 
   const rowClass = (active: boolean) =>
@@ -308,7 +331,42 @@ export function SearchBar({
               </section>
             ) : null}
 
-            {/* 2-blok: kategoriyalar */}
+            {/* 2-blok: tayyor qidiruv iboralari */}
+            {suggest.queries.length > 0 ? (
+              <section className="border-separator mt-1 border-t pt-1">
+                <div className="text-muted px-3 py-1.5 text-xs font-medium">
+                  {t("suggestions")}
+                </div>
+                {suggest.queries.map((item, i) => {
+                  const index = indexOf.query(i);
+                  return (
+                    <button
+                      key={item}
+                      id={`search-option-${index}`}
+                      role="option"
+                      aria-selected={activeIndex === index}
+                      type="button"
+                      className={rowClass(activeIndex === index)}
+                      onClick={() => {
+                        setValue(item);
+                        goToSearch(item);
+                      }}
+                    >
+                      <Search className="text-muted size-4 shrink-0" aria-hidden />
+                      <span className="flex-1 truncate text-left">
+                        {highlightTail(item, query)}
+                      </span>
+                      <ArrowUpLeft
+                        className="text-muted size-4 shrink-0"
+                        aria-hidden
+                      />
+                    </button>
+                  );
+                })}
+              </section>
+            ) : null}
+
+            {/* 3-blok: kategoriyalar */}
             {suggest.categories.length > 0 ? (
               <section className="border-separator mt-1 border-t pt-1">
                 <div className="text-muted px-3 py-1.5 text-xs font-medium">
@@ -342,7 +400,7 @@ export function SearchBar({
               </section>
             ) : null}
 
-            {/* 3-blok: tovarlar */}
+            {/* 4-blok: tovarlar */}
             {suggest.products.length > 0 ? (
               <section className="border-separator mt-1 border-t pt-1">
                 <div className="text-muted px-3 py-1.5 text-xs font-medium">

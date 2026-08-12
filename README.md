@@ -70,12 +70,15 @@ avtomatik to'ldiriladi.
   8 ta ota-turkum, o'ngda tanlanganining sub-turkumlari. `Esc`, tashqariga
   bosish yoki boshqa sahifaga o'tish — yopadi.
 
-**Qidiruv (Uzum uslubida) — 3 blok**
+**Qidiruv (Uzum uslubida) — 4 blok**
 1. **Oxirgi qidiruvlar** — maksimum 5 ta. Foydalanuvchi matn yozsa, tarixdan
    faqat o'sha matnga mos keladiganlari qoladi; mos keluvchisi bo'lmasa blok
    umuman ko'rsatilmaydi.
-2. **Turkumlar** — mos keluvchi 4 tagacha, `Elektronika › Smartfonlar` ko'rinishida.
-3. **Tovarlar** — mos keluvchi 4 tagacha, 2 ustunli gridda.
+2. **Takliflar** — 6 tagacha tayyor qidiruv iborasi. Avval brend + turkum
+   juftliklari (`Apple quloqchinlar`), keyin tovar nomlari. Yozilgan qismdan
+   keyingi bo'lak qalin ko'rsatiladi.
+3. **Turkumlar** — mos keluvchi 4 tagacha, `Elektronika › Smartfonlar` ko'rinishida.
+4. **Tovarlar** — mos keluvchi 4 tagacha, 2 ustunli gridda.
 
 Qo'shimcha: 300 ms debounce, `↑`/`↓`/`Enter`/`Esc` bilan boshqarish,
 ARIA combobox atributlari, apostrofga befarq qidiruv (`oyinchoq` → `O'yinchoqlar`).

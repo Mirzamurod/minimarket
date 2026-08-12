@@ -74,8 +74,10 @@ export type ProductListResponse = {
   };
 };
 
-/** Qidiruv dropdown javobi: kategoriyalar + tovarlar (har biri maks. 4 ta) */
+/** Qidiruv dropdown javobi: matn takliflari + kategoriyalar + tovarlar */
 export type SearchSuggestResponse = {
+  /** Tayyor qidiruv iboralari, masalan "apple quloqchinlar" (maks. 6 ta) */
+  queries: string[];
   categories: {
     id: string;
     slug: string;
