@@ -1,0 +1,391 @@
+@import "@heroui/react/styles";
+
+/* ---------------------------------------------------------------------------
+ * Design tokens
+ * HeroUI v3 butun temani CSS o'zgaruvchilar orqali boshqaradi. Bu yerda faqat
+ * brend uchun zarur bo'lganlarini qayta belgilaymiz — qolgani default qoladi.
+ * ------------------------------------------------------------------------- */
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Konteyner: sayt bo'ylab yagona maksimal kenglik */
+  --spacing-page: 1440px;
+}
+
+@layer base {
+  /* Temadan qat'i nazar bir xil qiymatlar */
+  :root {
+    /* Radius: tugma/input 10px, karta 12px (rounded-xl bilan) */
+    --radius: 0.625rem;
+    --field-radius: 0.625rem;
+
+    /*
+     * Fixed/sticky elementlar shu ikki o'lchamga tayanadi: header balandligi va
+     * mobil pastki navigatsiya balandligi. Bitta joyda turgani uchun
+     * `top-16`/`pb-16` kabi qiymatlarni fayllar bo'ylab takrorlash shart emas.
+     */
+    --header-h: 3.5rem;
+    --bottom-nav-h: calc(3.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Desktopda pastki navigatsiya yo'q — balandligi nolga tushadi */
+  @media (width >= 48rem) {
+    :root {
+      --header-h: 4rem;
+      --bottom-nav-h: 0px;
+    }
+  }
+
+  /*
+   * MUHIM: `:not(.dark)` bilan cheklangan.
+   *
+   * HeroUI o'z `.dark` bloklarini shu fayldan oldin e'lon qiladi va ikkalasi
+   * ham `base` qatlamida, bir xil specificity'ga ega (`:root` = `.dark` = 0,1,0).
+   * Agar bu blok oddiy `:root` bo'lsa, manba tartibi bo'yicha u qorong'i
+   * temadagi qiymatlarni ham bosib ketadi — fon oq qolib, matn esa qorong'i
+   * temadan olinadi. `:not(.dark)` qorong'i temada umuman mos kelmaydi.
+   */
+  :root:not(.dark):not([data-theme="dark"]),
+  .light,
+  [data-theme="light"] {
+    /* Brend rangi — bitta accent, gradientsiz */
+    --accent: oklch(0.55 0.215 287);
+    --accent-foreground: oklch(0.99 0 0);
+
+    /* Fon biroz iliqroq oq, kartalar toza oq — ular ajralib tursin */
+    --background: oklch(0.98 0.002 286);
+  }
+
+  .dark,
+  [data-theme="dark"] {
+    --accent: oklch(0.72 0.15 288);
+    --accent-foreground: oklch(0.18 0.01 286);
+
+    /*
+     * "Yumshoq qorong'i" shkala: sof qora emas, bir oz ko'tarilgan kulrang.
+     * Sof qora fonda oq matn ko'zni charchatadi (halation) va kartalar fondan
+     * ajralmay qoladi. Har bir pog'ona orasida ~0.045 L farqi bor — sirtlar
+     * qo'shimcha soyasiz ham bir-biridan ko'rinib turadi.
+     */
+    --background: oklch(0.248 0.008 286);
+    --surface: oklch(0.293 0.008 286);
+    --surface-secondary: oklch(0.338 0.008 286);
+    --overlay: oklch(0.318 0.008 286);
+    --border: oklch(0.388 0.008 286);
+    --separator: oklch(0.358 0.008 286);
+  }
+
+  /* Sarlavhalar uchun biroz zich harf oralig'i */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Bosh sahifa dekorativ elementlari.
+ *
+ * Hammasi mavjud `--accent` rangidan hosil qilinadi — yangi rang yo'q.
+ * Tailwind utility'lari o'rniga alohida klasslar: bu yerda `::before`/`::after`
+ * va bir nechta bog'liq qoida bor, ular komponent klassida ixchamroq turadi.
+ * ------------------------------------------------------------------------- */
+
+@layer components {
+  /* 1. Hero — orqa fondagi nozik doiralar */
+  .hero-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  .hero-section::before {
+    content: "";
+    position: absolute;
+    top: -40px;
+    right: -40px;
+    width: 220px;
+    height: 220px;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--accent) 18%, transparent);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero-section::after {
+    content: "";
+    position: absolute;
+    bottom: -60px;
+    right: 120px;
+    width: 140px;
+    height: 140px;
+    border-radius: 9999px;
+    border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .hero-section > div {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* 2. Bo'lim sarlavhalari — oldida accent chiziqcha */
+  .section-title {
+    position: relative;
+    padding-left: 14px;
+  }
+
+  .section-title::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 1.1em;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  /* 3. Turkum kartalari — ikonka doirada, hover'da yengil ko'tarilish */
+  .category-card {
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .category-card svg {
+    transition: transform 0.25s ease;
+    padding: 6px;
+    box-sizing: content-box;
+    background: var(--accent-soft);
+    border-radius: 9999px;
+  }
+
+  /* Hover effektlari faqat sichqoncha bor qurilmalarda — teginishda ular
+     bosgandan keyin "yopishib" qoladi */
+  @media (hover: hover) {
+    .category-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px -8px color-mix(in oklab, var(--accent) 35%, transparent);
+    }
+
+    .category-card:hover svg {
+      transform: scale(1.12);
+    }
+  }
+
+  /* 5. Kategoriyalar menyusi ochilganda content ustidagi qoplama */
+  .menu-backdrop {
+    background: color-mix(in oklab, var(--foreground) 35%, transparent);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+
+  /*
+   * Qorong'i temada `--foreground` — deyarli oq, ya'ni yuqoridagi formula
+   * kontentni xiralashtirmay, aksincha oqartirib yuboradi. Shuning uchun
+   * u yerda eng quyuq token (`--background`) bilan qoplaymiz — natija ikkala
+   * temada ham bir xil: content orqaga chekinadi.
+   */
+  .dark .menu-backdrop,
+  [data-theme="dark"] .menu-backdrop {
+    background: color-mix(in oklab, var(--background) 62%, transparent);
+  }
+
+  /* ---------------------------------------------------------------------
+   * Tovar sahifasi
+   * ------------------------------------------------------------------- */
+
+  /* Yuqori blok (galereya + narx) keng ekranda markazda — aks holda chapga
+     yopishib, o'ngda katta bo'sh joy qolardi */
+  @media (min-width: 1024px) {
+    .product-top-grid {
+      max-width: 1060px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+  }
+
+  /* Narx kartasi — accent tusidagi yumshoq soya bilan ajralib turadi */
+  .price-box {
+    box-shadow: 0 10px 24px -16px color-mix(in oklab, var(--accent) 40%, transparent);
+  }
+
+  .gallery-thumb {
+    transition:
+      transform 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  @media (hover: hover) {
+    .gallery-thumb:hover {
+      transform: translateY(-2px);
+    }
+  }
+
+  /* O'qish uchun qulay qator uzunligi */
+  .product-desc {
+    max-width: 65ch;
+    line-height: 1.7;
+  }
+
+  /* ---------------------------------------------------------------------
+   * Katalog sahifasi
+   * ------------------------------------------------------------------- */
+
+  .catalog-title {
+    position: relative;
+    padding-left: 14px;
+  }
+
+  .catalog-title::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 2px;
+    bottom: 2px;
+    width: 4px;
+    border-radius: 2px;
+    background: var(--accent);
+  }
+
+  /*
+   * Filtr paneli karta ko'rinishida — faqat lg dan boshlab.
+   * Mobilda u pastdan chiqadigan panel ichida turadi, ya'ni o'z konteyneri
+   * bor; u yerda yana bitta ramka qo'yish "quti ichida quti" bo'lardi.
+   */
+  @media (min-width: 1024px) {
+    .filter-panel {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 14px 12px;
+    }
+  }
+  /* Eslatma: narx maydonlarining shrifti/paddingi bu yerda emas, elementning
+     o'zida (`lg:text-[12.5px] lg:px-2 py-1.5` = 12.5px / 6px 8px) berilgan.
+     Tailwind utility qatlami component qatlamidan keyin kelgani uchun bu
+     yerdagi qoida — specificity qanchalik yuqori bo'lmasin — bosib ketilardi. */
+
+  .filter-section-divider {
+    border-top: 1px solid var(--border);
+    margin-top: 14px;
+    padding-top: 14px;
+  }
+
+  .filter-heading {
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Turkum qatori — hover'da chapda accent chizig'i "o'sadi" */
+  .turkum-item {
+    position: relative;
+    transition:
+      color 0.15s ease,
+      padding-left 0.15s ease;
+  }
+
+  .turkum-item::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 0;
+    border-radius: 2px;
+    background: var(--accent);
+    transition: height 0.15s ease;
+  }
+
+  .rating-chip,
+  .sort-trigger,
+  .load-more-btn {
+    transition:
+      transform 0.15s ease,
+      box-shadow 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  /* Hover effektlari faqat sichqoncha bor qurilmalarda — teginishda ular
+     bosgandan keyin "yopishib" qoladi */
+  @media (hover: hover) {
+    .turkum-item:hover {
+      color: var(--accent);
+    }
+
+    .turkum-item:hover::before {
+      height: 16px;
+    }
+
+    .rating-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px color-mix(in oklab, var(--accent) 20%, transparent);
+      border-color: var(--accent);
+    }
+
+    .sort-trigger:hover {
+      border-color: var(--accent);
+    }
+
+    .load-more-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px color-mix(in oklab, var(--accent) 18%, transparent);
+    }
+  }
+
+  /*
+   * Saralash ro'yxatida tanlangan variant belgilanmagan edi: `aria-selected`
+   * to'g'ri qo'yilardi, lekin unga javob beradigan uslub yo'q edi.
+   * `!important` — HeroUI'ning o'z uslublari utility qatlamida turadi.
+   */
+  .list-box-item--default[aria-selected="true"] {
+    background: var(--accent-soft) !important;
+    color: var(--accent) !important;
+    font-weight: 600 !important;
+    position: relative;
+    padding-right: 32px;
+  }
+
+  .list-box-item--default[aria-selected="true"]::after {
+    content: "\2713";
+    position: absolute;
+    right: 12px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /*
+   * HeroUI checkbox'i sukut bo'yicha ustunga tizadi (belgi tepada, matn
+   * pastda). Global komponentga tegmasdan, faqat brend ro'yxatida qatorga
+   * tekislaymiz.
+   */
+  .brand-checkbox-row {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  /* 4. Futer — yuqori chetidagi nozik accent chizig'i */
+  .footer-accent-line {
+    position: relative;
+  }
+
+  .footer-accent-line::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+}

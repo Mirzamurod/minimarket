@@ -1,0 +1,402 @@
+[
+  {
+    "id": "elektronika",
+    "slug": "elektronika",
+    "name": {
+      "uz": "Elektronika",
+      "ru": "Электроника"
+    },
+    "icon": "Smartphone",
+    "parentId": null
+  },
+  {
+    "id": "smartfonlar",
+    "slug": "smartfonlar",
+    "name": {
+      "uz": "Smartfonlar",
+      "ru": "Смартфоны"
+    },
+    "icon": "Smartphone",
+    "parentId": "elektronika"
+  },
+  {
+    "id": "noutbuklar",
+    "slug": "noutbuklar",
+    "name": {
+      "uz": "Noutbuklar",
+      "ru": "Ноутбуки"
+    },
+    "icon": "Smartphone",
+    "parentId": "elektronika"
+  },
+  {
+    "id": "quloqchinlar",
+    "slug": "quloqchinlar",
+    "name": {
+      "uz": "Quloqchinlar",
+      "ru": "Наушники"
+    },
+    "icon": "Smartphone",
+    "parentId": "elektronika"
+  },
+  {
+    "id": "smart-soatlar",
+    "slug": "smart-soatlar",
+    "name": {
+      "uz": "Smart soatlar",
+      "ru": "Умные часы"
+    },
+    "icon": "Smartphone",
+    "parentId": "elektronika"
+  },
+  {
+    "id": "maishiy-texnika",
+    "slug": "maishiy-texnika",
+    "name": {
+      "uz": "Maishiy texnika",
+      "ru": "Бытовая техника"
+    },
+    "icon": "WashingMachine",
+    "parentId": null
+  },
+  {
+    "id": "muzlatgichlar",
+    "slug": "muzlatgichlar",
+    "name": {
+      "uz": "Muzlatgichlar",
+      "ru": "Холодильники"
+    },
+    "icon": "WashingMachine",
+    "parentId": "maishiy-texnika"
+  },
+  {
+    "id": "kir-yuvish-mashinalari",
+    "slug": "kir-yuvish-mashinalari",
+    "name": {
+      "uz": "Kir yuvish mashinalari",
+      "ru": "Стиральные машины"
+    },
+    "icon": "WashingMachine",
+    "parentId": "maishiy-texnika"
+  },
+  {
+    "id": "changyutgichlar",
+    "slug": "changyutgichlar",
+    "name": {
+      "uz": "Changyutgichlar",
+      "ru": "Пылесосы"
+    },
+    "icon": "WashingMachine",
+    "parentId": "maishiy-texnika"
+  },
+  {
+    "id": "konditsionerlar",
+    "slug": "konditsionerlar",
+    "name": {
+      "uz": "Konditsionerlar",
+      "ru": "Кондиционеры"
+    },
+    "icon": "WashingMachine",
+    "parentId": "maishiy-texnika"
+  },
+  {
+    "id": "kiyim-kechak",
+    "slug": "kiyim-kechak",
+    "name": {
+      "uz": "Kiyim-kechak",
+      "ru": "Одежда"
+    },
+    "icon": "Shirt",
+    "parentId": null
+  },
+  {
+    "id": "erkaklar-kiyimi",
+    "slug": "erkaklar-kiyimi",
+    "name": {
+      "uz": "Erkaklar kiyimi",
+      "ru": "Мужская одежда"
+    },
+    "icon": "Shirt",
+    "parentId": "kiyim-kechak"
+  },
+  {
+    "id": "ayollar-kiyimi",
+    "slug": "ayollar-kiyimi",
+    "name": {
+      "uz": "Ayollar kiyimi",
+      "ru": "Женская одежда"
+    },
+    "icon": "Shirt",
+    "parentId": "kiyim-kechak"
+  },
+  {
+    "id": "poyabzal",
+    "slug": "poyabzal",
+    "name": {
+      "uz": "Poyabzal",
+      "ru": "Обувь"
+    },
+    "icon": "Shirt",
+    "parentId": "kiyim-kechak"
+  },
+  {
+    "id": "sumkalar",
+    "slug": "sumkalar",
+    "name": {
+      "uz": "Sumkalar",
+      "ru": "Сумки"
+    },
+    "icon": "Shirt",
+    "parentId": "kiyim-kechak"
+  },
+  {
+    "id": "gozallik-va-parvarish",
+    "slug": "gozallik-va-parvarish",
+    "name": {
+      "uz": "Go'zallik va parvarish",
+      "ru": "Красота и уход"
+    },
+    "icon": "Sparkles",
+    "parentId": null
+  },
+  {
+    "id": "parfyumeriya",
+    "slug": "parfyumeriya",
+    "name": {
+      "uz": "Parfyumeriya",
+      "ru": "Парфюмерия"
+    },
+    "icon": "Sparkles",
+    "parentId": "gozallik-va-parvarish"
+  },
+  {
+    "id": "yuz-parvarishi",
+    "slug": "yuz-parvarishi",
+    "name": {
+      "uz": "Yuz parvarishi",
+      "ru": "Уход за лицом"
+    },
+    "icon": "Sparkles",
+    "parentId": "gozallik-va-parvarish"
+  },
+  {
+    "id": "soch-parvarishi",
+    "slug": "soch-parvarishi",
+    "name": {
+      "uz": "Soch parvarishi",
+      "ru": "Уход за волосами"
+    },
+    "icon": "Sparkles",
+    "parentId": "gozallik-va-parvarish"
+  },
+  {
+    "id": "dekorativ-kosmetika",
+    "slug": "dekorativ-kosmetika",
+    "name": {
+      "uz": "Dekorativ kosmetika",
+      "ru": "Декоративная косметика"
+    },
+    "icon": "Sparkles",
+    "parentId": "gozallik-va-parvarish"
+  },
+  {
+    "id": "uy-va-bog",
+    "slug": "uy-va-bog",
+    "name": {
+      "uz": "Uy va bog'",
+      "ru": "Дом и сад"
+    },
+    "icon": "Lamp",
+    "parentId": null
+  },
+  {
+    "id": "mebel",
+    "slug": "mebel",
+    "name": {
+      "uz": "Mebel",
+      "ru": "Мебель"
+    },
+    "icon": "Lamp",
+    "parentId": "uy-va-bog"
+  },
+  {
+    "id": "oshxona-buyumlari",
+    "slug": "oshxona-buyumlari",
+    "name": {
+      "uz": "Oshxona buyumlari",
+      "ru": "Товары для кухни"
+    },
+    "icon": "Lamp",
+    "parentId": "uy-va-bog"
+  },
+  {
+    "id": "toshak-anjomlari",
+    "slug": "toshak-anjomlari",
+    "name": {
+      "uz": "To'shak anjomlari",
+      "ru": "Постельные принадлежности"
+    },
+    "icon": "Lamp",
+    "parentId": "uy-va-bog"
+  },
+  {
+    "id": "yoritish",
+    "slug": "yoritish",
+    "name": {
+      "uz": "Yoritish",
+      "ru": "Освещение"
+    },
+    "icon": "Lamp",
+    "parentId": "uy-va-bog"
+  },
+  {
+    "id": "sport-va-dam-olish",
+    "slug": "sport-va-dam-olish",
+    "name": {
+      "uz": "Sport va dam olish",
+      "ru": "Спорт и отдых"
+    },
+    "icon": "Dumbbell",
+    "parentId": null
+  },
+  {
+    "id": "trenajyorlar",
+    "slug": "trenajyorlar",
+    "name": {
+      "uz": "Trenajyorlar",
+      "ru": "Тренажёры"
+    },
+    "icon": "Dumbbell",
+    "parentId": "sport-va-dam-olish"
+  },
+  {
+    "id": "velosipedlar",
+    "slug": "velosipedlar",
+    "name": {
+      "uz": "Velosipedlar",
+      "ru": "Велосипеды"
+    },
+    "icon": "Dumbbell",
+    "parentId": "sport-va-dam-olish"
+  },
+  {
+    "id": "sport-kiyimi",
+    "slug": "sport-kiyimi",
+    "name": {
+      "uz": "Sport kiyimi",
+      "ru": "Спортивная одежда"
+    },
+    "icon": "Dumbbell",
+    "parentId": "sport-va-dam-olish"
+  },
+  {
+    "id": "turizm",
+    "slug": "turizm",
+    "name": {
+      "uz": "Turizm",
+      "ru": "Туризм"
+    },
+    "icon": "Dumbbell",
+    "parentId": "sport-va-dam-olish"
+  },
+  {
+    "id": "bolalar-uchun",
+    "slug": "bolalar-uchun",
+    "name": {
+      "uz": "Bolalar uchun",
+      "ru": "Детям"
+    },
+    "icon": "Baby",
+    "parentId": null
+  },
+  {
+    "id": "oyinchoqlar",
+    "slug": "oyinchoqlar",
+    "name": {
+      "uz": "O'yinchoqlar",
+      "ru": "Игрушки"
+    },
+    "icon": "Baby",
+    "parentId": "bolalar-uchun"
+  },
+  {
+    "id": "bolalar-kiyimi",
+    "slug": "bolalar-kiyimi",
+    "name": {
+      "uz": "Bolalar kiyimi",
+      "ru": "Детская одежда"
+    },
+    "icon": "Baby",
+    "parentId": "bolalar-uchun"
+  },
+  {
+    "id": "aravachalar",
+    "slug": "aravachalar",
+    "name": {
+      "uz": "Aravachalar",
+      "ru": "Коляски"
+    },
+    "icon": "Baby",
+    "parentId": "bolalar-uchun"
+  },
+  {
+    "id": "maktab-buyumlari",
+    "slug": "maktab-buyumlari",
+    "name": {
+      "uz": "Maktab buyumlari",
+      "ru": "Школьные товары"
+    },
+    "icon": "Baby",
+    "parentId": "bolalar-uchun"
+  },
+  {
+    "id": "kitoblar-va-hobbi",
+    "slug": "kitoblar-va-hobbi",
+    "name": {
+      "uz": "Kitoblar va hobbi",
+      "ru": "Книги и хобби"
+    },
+    "icon": "BookOpen",
+    "parentId": null
+  },
+  {
+    "id": "kitoblar",
+    "slug": "kitoblar",
+    "name": {
+      "uz": "Kitoblar",
+      "ru": "Книги"
+    },
+    "icon": "BookOpen",
+    "parentId": "kitoblar-va-hobbi"
+  },
+  {
+    "id": "kanselyariya",
+    "slug": "kanselyariya",
+    "name": {
+      "uz": "Kanselyariya",
+      "ru": "Канцтовары"
+    },
+    "icon": "BookOpen",
+    "parentId": "kitoblar-va-hobbi"
+  },
+  {
+    "id": "musiqa-asboblari",
+    "slug": "musiqa-asboblari",
+    "name": {
+      "uz": "Musiqa asboblari",
+      "ru": "Музыкальные инструменты"
+    },
+    "icon": "BookOpen",
+    "parentId": "kitoblar-va-hobbi"
+  },
+  {
+    "id": "stol-oyinlari",
+    "slug": "stol-oyinlari",
+    "name": {
+      "uz": "Stol o'yinlari",
+      "ru": "Настольные игры"
+    },
+    "icon": "BookOpen",
+    "parentId": "kitoblar-va-hobbi"
+  }
+]

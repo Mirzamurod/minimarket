@@ -1,0 +1,117 @@
+[
+  {
+    "id": "1040",
+    "userId": "u1",
+    "createdAt": "2026-07-28T10:14:00.000Z",
+    "status": "delivered",
+    "items": [
+      {
+        "productId": "p094",
+        "title": {
+          "uz": "Naturehike Cloud Up 2 chodir",
+          "ru": "Naturehike Cloud Up 2 chodir"
+        },
+        "image": "/products/p094-0.svg",
+        "price": 2190000,
+        "quantity": 1
+      }
+    ],
+    "total": 2190000
+  },
+  {
+    "id": "1041",
+    "userId": "u1",
+    "createdAt": "2026-07-11T16:42:00.000Z",
+    "status": "delivered",
+    "items": [
+      {
+        "productId": "p119",
+        "title": {
+          "uz": "Parker Jotter sharikli ruchka",
+          "ru": "Parker Jotter sharikli ruchka"
+        },
+        "image": "/products/p119-0.svg",
+        "price": 390000,
+        "quantity": 2
+      }
+    ],
+    "total": 780000
+  },
+  {
+    "id": "1042",
+    "userId": "u1",
+    "createdAt": "2026-08-06T09:05:00.000Z",
+    "status": "shipping",
+    "items": [
+      {
+        "productId": "p052",
+        "title": {
+          "uz": "Lattafa Khamrah 100ml",
+          "ru": "Lattafa Khamrah 100ml"
+        },
+        "image": "/products/p052-0.svg",
+        "price": 490000,
+        "quantity": 1
+      }
+    ],
+    "total": 490000
+  },
+  {
+    "id": "1043",
+    "userId": "u1",
+    "createdAt": "2026-06-19T13:30:00.000Z",
+    "status": "cancelled",
+    "items": [
+      {
+        "productId": "p049",
+        "title": {
+          "uz": "Mango Tote sumka",
+          "ru": "Mango Tote sumka"
+        },
+        "image": "/products/p049-0.svg",
+        "price": 549000,
+        "quantity": 1
+      },
+      {
+        "productId": "p106",
+        "title": {
+          "uz": "Chicco Goody Plus progulka",
+          "ru": "Chicco Goody Plus progulka"
+        },
+        "image": "/products/p106-0.svg",
+        "price": 3490000,
+        "quantity": 1
+      },
+      {
+        "productId": "p005",
+        "title": {
+          "uz": "Honor Magic 6 Lite 256GB",
+          "ru": "Honor Magic 6 Lite 256GB"
+        },
+        "image": "/products/p005-0.svg",
+        "price": 3290000,
+        "quantity": 2
+      }
+    ],
+    "total": 10619000
+  },
+  {
+    "id": "1044",
+    "userId": "u2",
+    "createdAt": "2026-05-30T11:20:00.000Z",
+    "status": "delivered",
+    "items": [
+      {
+        "productId": "p052",
+        "title": {
+          "uz": "Lattafa Khamrah 100ml",
+          "ru": "Lattafa Khamrah 100ml"
+        },
+        "image": "/products/p052-0.svg",
+        "price": 490000,
+        "quantity": 1
+      }
+    ],
+    "total": 490000
+  }
+]

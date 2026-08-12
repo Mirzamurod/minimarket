@@ -1,0 +1,18 @@
+[
+  {
+    "id": "u1",
+    "phone": "+998901234567",
+    "password": "123456",
+    "name": "Mirzamurod Solibaev",
+    "email": "mirzamurod@example.com",
+    "avatar": "/avatars/u1.svg"
+  },
+  {
+    "id": "u2",
+    "phone": "+998939876543",
+    "password": "654321",
+    "name": "Dilnoza Karimova",
+    "email": "dilnoza@example.com",
+    "avatar": "/avatars/u2.svg"
+  }
+]
