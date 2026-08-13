@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
-import { delay, getCategoryTree } from "@/lib/mock-db";
+import { getCategoryTree } from "@/lib/soff-api";
 
 export async function GET() {
-  await delay(120);
-  return NextResponse.json(getCategoryTree());
+  return NextResponse.json(await getCategoryTree());
 }

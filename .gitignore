@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Ichki hujjat — ochiq repoga tushmasin
+API_USAGE.md

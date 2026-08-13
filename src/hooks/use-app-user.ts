@@ -2,9 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { useSession } from "next-auth/react";
-import { useLocale } from "next-intl";
 import { GUEST_ID, useCartStore } from "@/store/cart";
-import type { Locale, Localized } from "@/types";
 
 /**
  * Joriy foydalanuvchi identifikatori.
@@ -36,12 +34,6 @@ export function useHydrated(): boolean {
     () => true,
     () => false,
   );
-}
-
-/** Ikki tilli maydondan joriy tildagisini olish */
-export function useLocalized(): (value: Localized) => string {
-  const locale = useLocale() as Locale;
-  return (value: Localized) => value[locale] ?? value.uz;
 }
 
 /**

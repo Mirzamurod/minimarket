@@ -3,11 +3,13 @@ import createNextIntlPlugin from "next-intl/plugin";
 
 const nextConfig: NextConfig = {
   images: {
-    // Mock tovar rasmlari SVG formatida (repoda, offline ham ishlaydi).
-    // Ular biz yaratgan statik fayllar — tashqi manba yo'q.
-    dangerouslyAllowSVG: true,
-    contentDispositionType: "attachment",
-    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    // Rasmlar ikki manbadan keladi: asosiy fayllar (poster, hujjat
+    // sahifalari, avatarlar) CloudFront'dan, standart o'rinbosar rasmlar esa
+    // to'g'ridan-to'g'ri API hostidan (`/static/last_image.png`).
+    remotePatterns: [
+      { protocol: "https", hostname: "d2co7bxjtnp5o.cloudfront.net" },
+      { protocol: "https", hostname: "api.soff.uz" },
+    ],
   },
 };
 

@@ -1,11 +1,70 @@
-# MiniMarket — Reja va bajarilgan ishlar
+# Soff Market — Reja va bajarilgan ishlar
 
-Test topshiriq: mini marketplace (Uzum uslubida).
-Bu fayl — ishning borishi va qabul qilingan qarorlar tarixi.
+Test topshiriq. Bu fayl — ishning borishi va qabul qilingan qarorlar tarixi.
 Loyihaning o'zi haqida qisqacha ma'lumot **README.md** da.
 
-**Holat: tugallangan.** Barcha rejalashtirilgan bo'limlar ishlaydi, `pnpm build`
-va `pnpm lint` toza.
+**Holat: tugallangan.** Barcha bo'limlar ishlaydi, `pnpm build` va `pnpm lint`
+toza, brauzerda tekshirilgan.
+
+> **Topshiriq o'zgargani haqida.** Dastlab mock data bilan ishlaydigan mini
+> marketplace kerak edi. Keyin talab o'zgardi: xuddi shu ilova **`api.soff.uz`
+> ning real API'siga** ulanishi kerak. 0-bosqich (§0) — o'sha ko'chirish;
+> undan keyingi bo'limlar boshlang'ich versiya tarixini saqlab qolgan, chunki
+> qabul qilingan qarorlarning aksari o'z kuchida qoldi.
+
+---
+
+## 0. Real API'ga ko'chirish
+
+### Nima o'zgardi
+
+Soff **jismoniy tovar emas, raqamli hujjat** sotadi (taqdimot, kurs ishi,
+test). Shu sabab domen modeli boshqa:
+
+| Eski model | Yangi model |
+| --- | --- |
+| `brand` | `seller` — muallif |
+| `rating`, `reviewsCount` | yo'q; o'rniga `viewsCount`, `soldCount` |
+| `specs[]` | `document{fileType, fileSize, pageCount}` |
+| `images[]` | ro'yxatda `posterUrl`, tafsilotda hujjat sahifalari |
+| `{uz, ru}` | oddiy satr — API faqat o'zbekcha beradi |
+| id bo'yicha kalit | **slug** bo'yicha kalit |
+
+### API'ni tekshirishda aniqlanganlari
+
+Ichki hujjatga tayanmasdan, har bir parametr alohida sinab ko'rilgan
+(natijalar `id` to'plamlarini solishtirib). Ro'yxat README'da; eng muhimlari:
+`direction` majburiy, `category` faqat slug, `price_from`/`price_to` juft
+holda, `content_extensions` bitta qiymat, **saralash umuman yo'q**,
+`count` 10 000 da to'xtaydi.
+
+### Qanday ko'chirildi
+
+Butun tashqi API bitta modulga jamlandi — `src/lib/soff-api.ts`. U
+`mock-db.ts` ni almashtirdi va o'sha interfeysni saqladi
+(`queryProducts`, `getProduct`, `suggest`, …), shuning uchun sahifalar va
+route handler'lar deyarli o'zgarishsiz qoldi. API tili (snake_case, ikki xil
+javob shakli, `views_count`/`view_count` nomuvofiqligi) shu qatlamdagi
+mapper'larda ichki tiplarga o'giriladi.
+
+### API cheklovi sabab olib tashlanganlar
+
+| Nima | Sabab | Nima qilindi |
+| --- | --- | --- |
+| Saralash (5 variant) | `ordering` ishlamaydi | Boshqaruv olib tashlandi — yuklangan sahifani saralash chalg'ituvchi bo'lardi |
+| Brend filtri | maydon yo'q | O'rniga **fayl turi** filtri |
+| Reyting filtri | maydon yo'q | O'rniga **hujjat hajmi** (sahifalar soni) filtri |
+| Facet'lar | API bermaydi | Narx chegarasi qat'iy `0–500 000` |
+| «Ommabop», «Chegirmadagi» | endpoint yo'q | Bosh sahifa: «Yangi qo'shilganlar» + bo'limlar bo'yicha qatorlar |
+| Savat sonini o'zgartirish | — | Raqamli hujjatni 2 nusxada olish mantiqsiz; tugma toggle bo'ldi |
+| Kontent tarjimasi | API faqat o'zbekcha | Tarjima faqat interfeysga qoldi |
+
+### Domenga moslashtirilgan UX
+
+- Poster `object-contain` bilan — slayd cheti kesilsa matn yo'qoladi.
+- Galereya ramkasi fayl turiga qarab: taqdimot yotiq, matnli hujjat tik.
+- Kartada fayl turi belgisi (PPTX/DOCX) va sahifalar soni.
+- Tavsif API'dan HTML keladi → `lib/html.ts` da sanitizatsiya qilinadi.
 
 ---
 
@@ -17,7 +76,7 @@ va `pnpm lint` toza.
 | UI | **HeroUI v3** + Tailwind v4 | Topshiriq talabi; v3 da Provider kerak emas, tema CSS o'zgaruvchilarda |
 | State (client) | **Zustand** + `persist` | wishlist, savat, oxirgi qidiruvlar, buyurtmalar |
 | State (server data) | **TanStack Query** — faqat 3 joyda | search suggest, catalog "ko'proq yuklash", savat/sevimlilar tovarlari |
-| Data | **mock JSON → Route Handlers** + sun'iy delay | loading/error holatlari haqiqiy ko'rinadi |
+| Data | **`api.soff.uz` → `lib/soff-api.ts` → Route Handlers** | Boshida mock JSON edi, §0 ga qarang |
 | Auth | **NextAuth v5**, Credentials: **telefon + parol** | tashqi kalitsiz, reviewer darhol kiradi |
 | i18n | **next-intl**, `/uz/...` va `/ru/...` — SSR marshrutlash | SEO uchun har sahifaning kanonik manzili bo'ladi |
 | Tema | `next-themes` + HeroUI `.dark` | Tizim sozlamasidan boshlanadi, header va profilda almashtirgich |
@@ -34,10 +93,10 @@ Data HTTP orqali (Route Handler) keladi, shuning uchun:
 - **search suggest** — debounce, eski so'rovni bekor qilish (race condition),
   har bir `q` uchun cache, `placeholderData` (dropdown sakramaydi);
 - **catalog load-more** — `useInfiniteQuery`, sahifalar cache'i;
-- **savat / sevimlilar** — store'da faqat id'lar bor, tovarlar batch endpoint'dan.
+- **savat / sevimlilar** — store'da faqat slug'lar bor, mahsulotlar batch endpoint'dan.
 
 Qolgan sahifalar (Home, Details, Catalog birinchi render) **Server Component**'da
-`lib/mock-db.ts` ni to'g'ridan-to'g'ri chaqiradi — server o'z API'siga HTTP so'rov
+`lib/soff-api.ts` ni to'g'ridan-to'g'ri chaqiradi — server o'z API'siga HTTP so'rov
 yubormasligi kerak.
 
 ---
@@ -57,7 +116,7 @@ har bir store ichida `byUser` xaritasi bor:
 - **Savat** — mehmon ham to'ldira oladi; "Sotib olish"da login so'raladi va
   mehmon savati user savatiga **merge** bo'ladi.
 - **Qidiruv tarixi** — har bir user o'ziniki, maks. 5 ta, takrorlanmaydi.
-- **Buyurtmalar** — mock buyurtmalar serverdan, checkout'da yaratilganlari
+- **Buyurtmalar** — checkout'da yaratilganlari
   client store'dan; profilda ikkisi birlashtirib ko'rsatiladi.
 
 Real backendda bular `/api/wishlist`, `/api/cart`, `/api/orders` ga ko'chadi —
@@ -70,9 +129,9 @@ komponentlar deyarli o'zgarmaydi.
 | Route | Nima |
 | --- | --- |
 | `/` | Home — hero, 8 turkum, "Ommabop" / "Chegirmada" / "Yangi" |
-| `/catalog` | Katalog — filtrlar + saralash + grid + "Ko'proq yuklash" |
+| `/catalog` | Katalog — filtrlar + grid + "Ko'proq yuklash" |
 | `/categories` | Turkumlar ekrani (ikki panelli) — mobilda asosiy yo'l |
-| `/product/[slug]` | Tovar — galereya, narx, xarakteristika, o'xshash tovarlar |
+| `/product/[slug]` | Mahsulot — galereya, narx, fayl ma'lumotlari, muallif, o'xshashlar |
 | `/auth/signin` | Login — telefon + parol |
 | `/profile` | Profil — himoyalangan |
 | `/wishlist` | Sevimlilar — himoyalangan |
@@ -83,8 +142,8 @@ Katalog filtrlari URL'da: `?q=&category=&brand=&minPrice=&maxPrice=&rating=&sort
 
 ### 3.1 Checkout oqimi
 
-`/cart` → **"Sotib olish"** → modal: tovarlar ro'yxati + jami summa +
-*"Shu narsalarni sotib olasizmi?"* → **Tasdiqlash** → mock buyurtma yaratiladi,
+`/cart` → **"Sotib olish"** → modal: materiallar ro'yxati + jami summa +
+*"Shu materiallarni sotib olasizmi?"* → **Tasdiqlash** → buyurtma yaratiladi,
 savat tozalanadi → **Buyurtmalarim**. Manzil/to'lov formalari yo'q.
 
 ---
@@ -98,11 +157,11 @@ Tarix ham bo'lmasa — turkum chiplari (mobil to'liq ekranda).
 
 1. **Oxirgi qidiruvlar** — tarixdan faqat `q` ga mos keladiganlari.
    **Mos keluvchisi bo'lmasa — blok umuman ko'rsatilmaydi.**
-2. **Takliflar** — maks. **6 ta** tayyor qidiruv iborasi: avval brend + turkum
-   juftliklari (`Apple quloqchinlar`), keyin tovar nomlari. Yozilgan qismdan
+2. **Takliflar** — maks. **6 ta** tayyor qidiruv iborasi: avval turkum + bo'lim
+   juftliklari (`Biologiya testlar`), keyin eng qisqa sarlavhalar. Yozilgan qismdan
    keyingi bo'lak qalin.
 3. **Turkumlar** — maks. **4 ta** (`Elektronika › Smartfonlar` ko'rinishida).
-4. **Tovarlar** — maks. **4 ta**, desktopda 2 ustunli gridda.
+4. **Materiallar** — maks. **4 ta**, desktopda 2 ustunli gridda.
 
 Natija yo'q → "Hech narsa topilmadi". `Enter` → `/catalog?q=...`.
 Klaviatura: ↑↓ tanlash, `Enter` ochish, `Esc` yopish + ARIA combobox.
@@ -119,8 +178,8 @@ Tamoyil: **chiroyli, lekin ortiqchasiz.**
 - **Ranglar:** HeroUI neytral shkalasi + **bitta** brend rangi (violet `--accent`)
   + semantik. Dekorativ elementlar ham shu accent'dan hosil qilinadi.
 - **Tipografika:** Inter. Sarlavhalarda zich harf oralig'i.
-- **Spacing:** 4px grid. Konteyner `max-w-page` (1440px); tovar sahifasi 1060px.
-- **Radius:** tugma/input 10px, tovar kartasi 22px, panellar 12–16px.
+- **Spacing:** 4px grid. Konteyner `max-w-page` (1440px); mahsulot sahifasi 1060px.
+- **Radius:** tugma/input 10px, mahsulot kartasi 22px, panellar 12–16px.
 - **Shadow:** yumshoq va kam — asosan `border` ajratadi; kartada ikki qatlamli
   nozik soya.
 - **Holatlar:** har bir ro'yxatda skeleton, bo'sh holat, xato holati.
@@ -189,6 +248,19 @@ Tamoyil: **chiroyli, lekin ortiqchasiz.**
 
 ---
 
+### 6-bosqich — real API'ga ko'chirish
+
+- [x] `api.soff.uz` chuqur tekshirildi: har bir parametr alohida sinaldi,
+      javob shakllari va cheklovlari hujjatlashtirildi (§0)
+- [x] `lib/soff-api.ts` — fetch qatlami, mapper'lar, ISR keshlash
+- [x] Domen tiplari qayta yozildi; `Localized` olib tashlandi
+- [x] Filtrlar almashtirildi: brend/reyting/saralash → fayl turi + hujjat hajmi
+- [x] Karta, mahsulot sahifasi, bosh sahifa va qidiruv yangi modelga moslandi
+- [x] Savat/sevimlilar slug bo'yicha kalitlandi, `persist` kalitlari yangilandi
+- [x] `mock-db.ts` va tovar/turkum JSON'lari o'chirildi; `mock-auth.ts` qoldi
+- [x] Brauzerda tekshiruv: 12 ta ekran, 5 ta interaktiv oqim — konsol toza,
+      gorizontal toshish yo'q
+
 ## 7. Brauzerda topilgan va tuzatilgan xatolar
 
 Bular faqat haqiqiy brauzerda ko'rinardi — build va lint ularni ushlamaydi.
@@ -211,10 +283,13 @@ faqat shu saytdagi nisbiy yo'l bo'lishi tekshiriladi.
 ## 8. Ataylab qilinmagan narsalar
 
 - **Testlar** — topshiriqda talab qilinmagan.
-- **Ro'yxatdan o'tish** — faqat login talab qilingan, mock userlar yetarli.
+- **Ro'yxatdan o'tish va real login** — Soff'da bu POST + SMS kod orqali;
+  loyiha faqat ochiq GET endpointlar bilan ishlaydi.
 - **Manzil / to'lov / yetkazib berish formalari** — checkout ataylab sodda.
 - **Profil ma'lumotlarini tahrirlash** — faqat ko'rish rejimi so'ralgan.
-- **"Sotuvda yo'q" holati** — demo marketplace'da sotib bo'lmaydigan tovarni
-  ko'rsatishning ma'nosi yo'q, tushuncha butunlay olib tashlandi.
-- **Haqiqiy tovar fotosuratlari** — o'rniga turkum rangida bir xil uslubdagi
-  SVG'lar; mos kelmaydigan tasodifiy fotosuratlardan ko'ra toza ko'rinadi.
+- **"Sotuvda yo'q" holati** — raqamli hujjat tugab qolmaydi, tushuncha
+  butunlay olib tashlandi.
+- **Buyurtma yaratish va to'lov** — POST va avtorizatsiya talab qiladi; savat
+  va buyurtmalar client'da saqlanadi.
+
+API cheklovi sabab qilinmaganlar alohida — §0 dagi jadvalga qarang.

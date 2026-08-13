@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Button, ListBox, Select, Spinner } from '@heroui/react'
+import { Button, Spinner } from '@heroui/react'
 import { PackageSearch, SlidersHorizontal, X } from 'lucide-react'
 import { useRouter } from '@/i18n/navigation'
 import { Container } from '@/components/common/container'
@@ -12,21 +12,15 @@ import { ProductGridSkeleton } from '@/components/product/product-grid'
 import { FilterPanel } from '@/components/catalog/filter-panel'
 import { useInfiniteProducts } from '@/hooks/use-infinite-products'
 import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock'
-import {
-  filtersToQuery,
-  hasActiveFilters,
-  SORT_OPTIONS,
-  type CatalogFilters,
-} from '@/lib/catalog-params'
-import type { CategoryTree, ProductListResponse, SortOption } from '@/types'
+import { filtersToQuery, hasActiveFilters, type CatalogFilters } from '@/lib/catalog-params'
+import { formatNumber } from '@/lib/format'
+import type { Category, ProductListResponse } from '@/types'
 
-const SORT_LABEL_KEY: Record<SortOption, string> = {
-  relevance: 'sortRelevance',
-  'price-asc': 'sortPriceAsc',
-  'price-desc': 'sortPriceDesc',
-  rating: 'sortRating',
-  new: 'sortNew',
-}
+/**
+ * API `count`ni shu qiymatda to'xtatadi — undan yuqorisini aniq son sifatida
+ * ko'rsatish yolg'on bo'lardi, shuning uchun "10 000+" deb yoziladi.
+ */
+const COUNT_CAP = 10_000
 
 /**
  * Katalog.
@@ -40,16 +34,26 @@ const SORT_LABEL_KEY: Record<SortOption, string> = {
  *  - **mobil** pastki panelda esa avval qoralamaga yig'iladi va "Qo'llash"
  *    bosilganda bir marta qo'llanadi — aks holda har bir belgi qo'yishda
  *    panel yopilib, uni qaytadan ochishga to'g'ri kelardi.
+ *
+ * Saralash boshqaruvi yo'q: Soff API `ordering` parametrini qo'llab-quvvatlamaydi,
+ * faqat yuklangan sahifani saralash esa foydalanuvchini chalg'itardi.
  */
 export function CatalogView({
   filters,
   initialPage,
   categories,
+  activeBranch,
   title,
 }: {
   filters: CatalogFilters
   initialPage: ProductListResponse
-  categories: CategoryTree[]
+  categories: Category[]
+  /**
+   * Ochiq turkum shoxi: qaysi ota-turkum yoyilgan va uning to'liq
+   * sub-turkumlari. Serverda hisoblanadi — barcha ~1700 turkumni client'ga
+   * yubormaslik uchun.
+   */
+  activeBranch: { parentSlug: string; children: Category[] } | null
   title: string
 }) {
   const t = useTranslations('catalog')
@@ -66,7 +70,6 @@ export function CatalogView({
   const pages = data?.pages ?? [initialPage]
   const products = pages.flatMap(page => page.items)
   const total = pages[0]?.total ?? 0
-  const facets = pages[0]?.facets ?? initialPage.facets
 
   // Mobil paneldagi qoralama. Manzil o'zgarsa (filtr qo'llanganda yoki
   // orqaga bosilganda) qoralama ham yangilanadi.
@@ -86,10 +89,10 @@ export function CatalogView({
   /** Turkum va qidiruv so'zi saqlanadi, qolgan filtrlar tozalanadi */
   const cleared = (base: CatalogFilters): CatalogFilters => ({
     ...base,
-    brand: [],
     minPrice: undefined,
     maxPrice: undefined,
-    rating: undefined,
+    fileType: undefined,
+    pages: undefined,
   })
 
   return (
@@ -97,15 +100,20 @@ export function CatalogView({
       <div className='mb-5 flex flex-wrap items-center justify-between gap-3'>
         <div>
           <h1 className='catalog-title text-2xl font-semibold'>{title}</h1>
-          <p className='text-muted mt-1 text-sm'>{t('found', { count: total })}</p>
+          <p className='text-muted mt-1 text-sm'>
+            {total >= COUNT_CAP
+              ? t('foundMany', { count: formatNumber(COUNT_CAP) })
+              : t('found', { count: total })}
+          </p>
         </div>
 
         {/* Mobilda alohida to'liq qatorga tushadi — 320px ekranda ham sig'adi */}
-        <div className='flex w-full items-center gap-2 md:w-auto'>
+        <div className='flex items-center gap-2 max-lg:w-full'>
           <Button
             variant='outline'
             size='sm'
-            className='shrink-0 lg:hidden'
+            fullWidth
+            className='lg:hidden'
             onPress={() => setIsFilterOpen(true)}
           >
             <SlidersHorizontal className='size-4' />
@@ -114,27 +122,6 @@ export function CatalogView({
               <span className='bg-accent size-1.5 rounded-full' />
             ) : null}
           </Button>
-
-          <Select
-            selectedKey={filters.sort}
-            onSelectionChange={key => applyFilters({ ...filters, sort: String(key) as SortOption })}
-            aria-label={t('sort')}
-            className='min-w-0 flex-1 md:min-w-[190px] md:flex-none'
-          >
-            <Select.Trigger className='sort-trigger'>
-              <Select.Value />
-              <Select.Indicator />
-            </Select.Trigger>
-            <Select.Popover className='rounded-lg!'>
-              <ListBox>
-                {SORT_OPTIONS.map(option => (
-                  <ListBox.Item key={option} id={option}>
-                    {t(SORT_LABEL_KEY[option])}
-                  </ListBox.Item>
-                ))}
-              </ListBox>
-            </Select.Popover>
-          </Select>
         </div>
       </div>
 
@@ -144,8 +131,8 @@ export function CatalogView({
           <div className='sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-6 pr-1'>
             <FilterPanel
               filters={filters}
-              facets={facets}
               categories={categories}
+              activeBranch={activeBranch}
               onChange={patch => applyFilters({ ...filters, ...patch })}
               onReset={() => applyFilters(cleared(filters))}
             />
@@ -235,8 +222,8 @@ export function CatalogView({
             <div className='min-h-0 flex-1 overflow-y-auto overscroll-contain px-4'>
               <FilterPanel
                 filters={draft}
-                facets={facets}
                 categories={categories}
+                activeBranch={activeBranch}
                 onChange={patch => setDraft({ ...draft, ...patch })}
                 onReset={() => setDraft(cleared(draft))}
               />

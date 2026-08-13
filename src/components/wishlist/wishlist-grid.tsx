@@ -8,7 +8,7 @@ import { Empty } from "@/components/common/empty";
 import { ProductCard } from "@/components/product/product-card";
 import { ProductGridSkeleton } from "@/components/product/product-grid";
 import { useHydrated, useUserId } from "@/hooks/use-app-user";
-import { useProductsByIds } from "@/hooks/use-products-by-ids";
+import { useProductsBySlugs } from "@/hooks/use-products-by-slugs";
 import { useWishlist } from "@/store/wishlist";
 
 /** Sevimlilar ro'yxati — alohida sahifada ham, profil tabida ham ishlatiladi */
@@ -17,15 +17,15 @@ export function WishlistGrid() {
   const tCart = useTranslations("cart");
   const hydrated = useHydrated();
   const userId = useUserId();
-  const ids = useWishlist(userId);
+  const slugs = useWishlist(userId);
 
-  const { data: products = [], isPending } = useProductsByIds(ids);
+  const { data: products = [], isPending } = useProductsBySlugs(slugs);
 
-  if (!hydrated || (ids.length > 0 && isPending)) {
+  if (!hydrated || (slugs.length > 0 && isPending)) {
     return <ProductGridSkeleton count={5} />;
   }
 
-  if (ids.length === 0) {
+  if (slugs.length === 0) {
     return (
       <Empty
         icon={Heart}
@@ -44,14 +44,14 @@ export function WishlistGrid() {
   }
 
   // Store'dagi tartib saqlanadi (oxirgi qo'shilgan birinchi)
-  const ordered = ids
-    .map((id) => products.find((product) => product.id === id))
+  const ordered = slugs
+    .map((slug) => products.find((product) => product.slug === slug))
     .filter((product) => product !== undefined);
 
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
       {ordered.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <ProductCard key={product.slug} product={product} />
       ))}
     </div>
   );

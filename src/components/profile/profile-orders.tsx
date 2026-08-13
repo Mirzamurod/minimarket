@@ -7,10 +7,10 @@ import { useLocale, useTranslations } from "next-intl";
 import { buttonVariants, cn } from "@heroui/react";
 import { Package } from "lucide-react";
 import { Empty } from "@/components/common/empty";
-import { useHydrated, useLocalized, useUserId } from "@/hooks/use-app-user";
+import { useHydrated, useUserId } from "@/hooks/use-app-user";
 import { useLocalOrders } from "@/store/orders";
 import { formatDate, formatPrice } from "@/lib/format";
-import type { Locale, Order, OrderStatus } from "@/types";
+import type { Locale, OrderStatus } from "@/types";
 
 const STATUS_STYLE: Record<OrderStatus, string> = {
   delivered: "bg-success-soft text-success-soft-foreground",
@@ -26,14 +26,15 @@ const STATUS_KEY: Record<OrderStatus, string> = {
 
 /**
  * Buyurtmalar tarixi.
- * Serverdagi mock buyurtmalar + checkout'da yaratilganlari (client store)
- * birlashtirilib, sanasi bo'yicha saralanadi.
+ *
+ * Buyurtmalar checkout'da yaratiladi va client store'da saqlanadi — Soff
+ * API'da xaridlar ro'yxatini olish avtorizatsiya talab qiladi va bu loyiha
+ * faqat ochiq GET endpointlar bilan ishlaydi.
  */
-export function ProfileOrders({ serverOrders }: { serverOrders: Order[] }) {
+export function ProfileOrders() {
   const t = useTranslations("profile");
   const tCart = useTranslations("cart");
   const locale = useLocale() as Locale;
-  const localized = useLocalized();
   const hydrated = useHydrated();
   const searchParams = useSearchParams();
 
@@ -41,9 +42,7 @@ export function ProfileOrders({ serverOrders }: { serverOrders: Order[] }) {
   const localOrders = useLocalOrders(userId);
   const createdId = searchParams.get("created");
 
-  const orders = [...(hydrated ? localOrders : []), ...serverOrders].sort(
-    (a, b) => b.createdAt.localeCompare(a.createdAt),
-  );
+  const orders = hydrated ? localOrders : [];
 
   if (orders.length === 0) {
     return (
@@ -92,19 +91,20 @@ export function ProfileOrders({ serverOrders }: { serverOrders: Order[] }) {
 
           <ul className="border-separator mt-3 space-y-2 border-t pt-3">
             {order.items.map((item) => (
-              <li key={item.productId} className="flex items-center gap-3">
-                <Image
-                  src={item.image}
-                  alt=""
-                  width={40}
-                  height={40}
-                  className="bg-surface-secondary size-10 shrink-0 rounded-md object-cover"
-                />
+              <li key={item.slug} className="flex items-center gap-3">
+                {item.image ? (
+                  <Image
+                    src={item.image}
+                    alt=""
+                    width={40}
+                    height={40}
+                    className="bg-surface-secondary size-10 shrink-0 rounded-md object-cover object-top"
+                  />
+                ) : (
+                  <span className="bg-surface-secondary size-10 shrink-0 rounded-md" />
+                )}
                 <span className="line-clamp-1 min-w-0 flex-1 text-sm">
-                  {localized(item.title)}
-                </span>
-                <span className="text-muted shrink-0 text-xs">
-                  {item.quantity} ×
+                  {item.title}
                 </span>
                 <span className="shrink-0 text-sm">
                   {formatPrice(item.price, locale)}

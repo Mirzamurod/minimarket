@@ -10,7 +10,6 @@ import { ProfileOrders } from "@/components/profile/profile-orders";
 import { ProfileSettings } from "@/components/profile/profile-settings";
 import { WishlistGrid } from "@/components/wishlist/wishlist-grid";
 import { auth } from "@/auth";
-import { getOrders } from "@/lib/mock-db";
 import { formatPhone } from "@/lib/format";
 
 export const metadata: Metadata = {
@@ -46,7 +45,6 @@ export default async function ProfilePage({
   const tab: Tab = TABS.includes(requested as Tab) ? (requested as Tab) : "info";
 
   const t = await getTranslations("profile");
-  const orders = getOrders(session.user.id);
   const user = session.user;
 
   return (
@@ -98,7 +96,7 @@ export default async function ProfilePage({
 
         {tab === "orders" ? (
           <Suspense>
-            <ProfileOrders serverOrders={orders} />
+            <ProfileOrders />
           </Suspense>
         ) : null}
 

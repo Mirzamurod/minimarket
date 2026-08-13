@@ -6,19 +6,18 @@ import { cn } from "@heroui/react";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { CategoryIcon } from "@/components/common/category-icon";
-import { useLocalized } from "@/hooks/use-app-user";
 import type { CategoryTree } from "@/types";
 
 /**
  * Turkumlar ekrani (mobil uchun asosiy, desktopda ham ochiladi).
  *
  * Ikki panelli: chapda ota-turkumlar, o'ngda tanlanganining bolalari.
- * "Drill-down" (ichiga kirib-chiqish) o'rniga shu tanlangan, chunki jami
- * 8 ta ota-turkum bor — bitta bosishda almashish orqaga qaytishdan tez.
+ * "Drill-down" (ichiga kirib-chiqish) o'rniga shu tanlangan — bitta bosishda
+ * almashish orqaga qaytishdan tez.
  *
- * O'ng tomonda ikonkali grid emas, oddiy ro'yxat: mock datada bolalar
- * ota-turkumning ikonkasini meros qilib oladi, ya'ni grid bir xil to'rtta
- * ikonka bo'lib chiqardi.
+ * O'ng tomonda ikonkali grid emas, oddiy ro'yxat: API sub-turkumlarga
+ * ota-turkumning ikonkasini beradi, ya'ni grid bir xil ikonkalar to'plami
+ * bo'lib chiqardi.
  */
 export function CategoriesScreen({
   categories,
@@ -26,8 +25,7 @@ export function CategoriesScreen({
   categories: CategoryTree[];
 }) {
   const t = useTranslations();
-  const localized = useLocalized();
-  const [activeId, setActiveId] = useState(categories[0]?.id ?? "");
+  const [activeId, setActiveId] = useState(categories[0]?.id ?? 0);
 
   const active =
     categories.find((category) => category.id === activeId) ?? categories[0];
@@ -53,7 +51,7 @@ export function CategoriesScreen({
                 )}
               >
                 <CategoryIcon name={category.icon} className="size-4 shrink-0" />
-                <span className="line-clamp-2">{localized(category.name)}</span>
+                <span className="line-clamp-2">{category.name}</span>
               </button>
             </li>
           );
@@ -68,7 +66,7 @@ export function CategoriesScreen({
               className="border-border bg-surface hover:border-accent mb-3 flex min-h-11 items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm font-medium transition-colors"
             >
               <span className="truncate">
-                {localized(active.name)} — {t("common.all")}
+                {active.name} — {t("common.all")}
               </span>
               <ChevronRight className="text-muted size-4 shrink-0" aria-hidden />
             </Link>
@@ -80,7 +78,7 @@ export function CategoriesScreen({
                     href={`/catalog?category=${child.slug}`}
                     className="active:bg-surface-secondary flex min-h-12 items-center justify-between gap-2 px-3 py-3 text-sm transition-colors duration-150"
                   >
-                    <span className="truncate">{localized(child.name)}</span>
+                    <span className="truncate">{child.name}</span>
                     <ChevronRight
                       className="text-muted size-4 shrink-0"
                       aria-hidden

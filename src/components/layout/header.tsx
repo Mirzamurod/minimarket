@@ -67,7 +67,7 @@ export function Header({ categories }: { categories: CategoryTree[] }) {
             <span className="bg-accent text-accent-foreground flex size-8 items-center justify-center rounded-lg">
               <Store className="size-[18px]" />
             </span>
-            <span className="hidden sm:inline">MiniMarket</span>
+            <span className="hidden sm:inline">Soff Market</span>
           </Link>
 
           {/* Kategoriyalar — mobilda buni pastki navigatsiyaning "Katalog"

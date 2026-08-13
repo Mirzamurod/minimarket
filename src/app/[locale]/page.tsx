@@ -1,22 +1,23 @@
 import { Link } from "@/i18n/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@heroui/react";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/common/container";
 import { CategoryIcon } from "@/components/common/category-icon";
 import { ProductSection } from "@/components/home/section";
-import { getCategoryTree, getHomeSections } from "@/lib/mock-db";
-import { t as pick } from "@/lib/format";
-import type { Locale } from "@/types";
+import { getHomeSections, getParentCategories } from "@/lib/soff-api";
+
+/** Bosh sahifada ko'rsatiladigan turkumlar soni (2 qator × 8) */
+const HOME_CATEGORY_COUNT = 16;
 
 export default async function HomePage() {
   const t = await getTranslations("home");
   const tCommon = await getTranslations("common");
-  const locale = (await getLocale()) as Locale;
 
-  // Server Component — mock "baza"ga to'g'ridan-to'g'ri murojaat
-  const categories = getCategoryTree();
-  const { popular, discounted, fresh } = getHomeSections();
+  const [categories, home] = await Promise.all([
+    getParentCategories(),
+    getHomeSections(),
+  ]);
 
   return (
     <Container className="py-6 md:py-8">
@@ -43,7 +44,7 @@ export default async function HomePage() {
             {t("categories")}
           </h2>
           <Link
-            href="/catalog"
+            href="/categories"
             className="text-accent hover:text-accent-hover flex shrink-0 items-center gap-1 text-sm font-medium transition-colors"
           >
             {tCommon("showAll")}
@@ -51,10 +52,10 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        {/* Mobilda 4 ustun: 8 ta turkum ikki qatorga sig'adi va birinchi
+        {/* Mobilda 4 ustun: turkumlar bir necha qatorga sig'adi va birinchi
             ekranni to'liq egallab olmaydi */}
         <div className="grid grid-cols-4 gap-2 lg:grid-cols-8 lg:gap-3">
-          {categories.map((category) => (
+          {categories.slice(0, HOME_CATEGORY_COUNT).map((category) => (
             <Link
               key={category.id}
               href={`/catalog?category=${category.slug}`}
@@ -62,31 +63,41 @@ export default async function HomePage() {
             >
               <CategoryIcon name={category.icon} className="size-5 lg:size-6" />
               <span className="text-[10px] leading-tight lg:text-xs">
-                {pick(category.name, locale)}
+                {category.name}
               </span>
             </Link>
           ))}
         </div>
       </section>
 
-      <ProductSection
-        title={t("popular")}
-        href="/catalog?sort=rating"
-        linkLabel={tCommon("showAll")}
-        products={popular}
-      />
-      <ProductSection
-        title={t("discounted")}
-        href="/catalog"
-        linkLabel={tCommon("showAll")}
-        products={discounted}
-      />
-      <ProductSection
-        title={t("fresh")}
-        href="/catalog?sort=new"
-        linkLabel={tCommon("showAll")}
-        products={fresh}
-      />
+      {/*
+        Bo'limlar API imkoniyatiga qarab tanlangan: "ommabop" va "chegirmadagi"
+        ro'yxatlarini beradigan endpoint yo'q, shuning uchun bosh sahifa
+        "yangi qo'shilganlar" va eng yirik turkumlar bo'yicha qatorlardan iborat.
+      */}
+      {home.fresh.length > 0 ? (
+        <ProductSection
+          title={t("fresh")}
+          href="/catalog"
+          linkLabel={tCommon("showAll")}
+          products={home.fresh}
+        />
+      ) : null}
+
+      {home.sections.map((section) => {
+        const category = categories.find((item) => item.slug === section.slug);
+        if (!category || section.items.length === 0) return null;
+
+        return (
+          <ProductSection
+            key={section.slug}
+            title={category.name}
+            href={`/catalog?category=${section.slug}`}
+            linkLabel={tCommon("showAll")}
+            products={section.items}
+          />
+        );
+      })}
     </Container>
   );
 }

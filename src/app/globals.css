@@ -233,6 +233,56 @@
     line-height: 1.7;
   }
 
+  /*
+   * Tavsif API'dan HTML bo'lib keladi (`<p>`, `<ul>`, `<b>`, jadval).
+   * Tailwind preflight brauzerning standart stillarini o'chirib qo'ygani
+   * uchun ro'yxatlar va sarlavhalar bu yerda qaytadan tiklanadi.
+   */
+  .product-html > * + * {
+    margin-top: 0.75em;
+  }
+
+  .product-html :is(ul, ol) {
+    padding-left: 1.4em;
+    list-style-position: outside;
+  }
+
+  .product-html ul {
+    list-style-type: disc;
+  }
+
+  .product-html ol {
+    list-style-type: decimal;
+  }
+
+  .product-html :is(h1, h2, h3, h4) {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .product-html :is(b, strong) {
+    color: var(--foreground);
+    font-weight: 600;
+  }
+
+  .product-html a {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .product-html img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.5rem;
+  }
+
+  /* Keng jadval sahifani gorizontal skrollga majburlamasin */
+  .product-html table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
   /* ---------------------------------------------------------------------
    * Katalog sahifasi
    * ------------------------------------------------------------------- */
@@ -275,6 +325,15 @@
     border-top: 1px solid var(--border);
     margin-top: 14px;
     padding-top: 14px;
+  }
+
+  /*
+   * Sub-turkumlar ro'yxati uzun bo'lishi mumkin (eng kattasida 95 ta), shuning
+   * uchun u o'z ichida skroll qiladi. Pastki chekka silliq so'nadi — aks holda
+   * kesilgan qator xato bo'lib ko'rinardi.
+   */
+  .filter-subcats {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
   }
 
   .filter-heading {

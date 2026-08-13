@@ -1,91 +1,123 @@
-/** Ikki tilli matn — mock data uz va ru da saqlanadi */
-export type Localized = {
-  uz: string;
-  ru: string;
-};
+/**
+ * Domen tiplari — `api.soff.uz` javoblariga moslangan.
+ *
+ * API maydonlari `snake_case` da va bir nechta joyda bir xil narsa turlicha
+ * ataladi (`views_count` / `view_count`, `poster_url` / `poster`). Shu sabab
+ * tashqi shakl `lib/soff-api.ts` ichidagi mapper'larda shu tiplarga
+ * o'giriladi — komponentlar API'ning o'ziga qarab qolmaydi.
+ */
 
-export type Locale = keyof Localized;
+/** API'dagi uchta vertikal. Loyiha `file` — ilmiy resurslar bilan ishlaydi. */
+export type Direction = "file" | "video" | "3d";
+
+/**
+ * Interfeys tili.
+ *
+ * Kontent tarjima qilinmaydi: API `Vary: Accept-Language` e'lon qilsa ham
+ * `uz`/`ru`/`en` uchun bir xil o'zbekcha matn qaytaradi. Shu sabab tarjima
+ * faqat interfeys satrlariga tegishli.
+ */
+export type Locale = "uz" | "ru";
 
 export type Category = {
-  id: string;
+  id: number;
   slug: string;
-  name: Localized;
-  icon: string;
-  /** Ota-kategoriya id'si; ota-kategoriyalarda null */
-  parentId: string | null;
+  name: string;
+  /** Lucide ikonka nomi yoki FontAwesome klassi — `CategoryIcon` ikkalasini tushunadi */
+  icon: string | null;
+  image: string | null;
 };
 
-/** Sub-kategoriyalari ichiga joylangan ko'rinish — mega-menyu uchun */
+/** Sub-turkumlari ichiga joylangan ko'rinish — mega-menyu va filtr paneli uchun */
 export type CategoryTree = Category & {
   children: Category[];
 };
 
-export type ProductSpec = {
-  name: Localized;
-  value: Localized;
+/** Hujjatning texnik ma'lumotlari — jismoniy tovardagi "xarakteristikalar" o'rnida */
+export type DocumentMeta = {
+  /** ".pptx", ".docx", ".pdf" */
+  fileType: string | null;
+  /** API bu maydonni goh "7.3 MB" matni, goh bayt soni bilan qaytaradi */
+  fileSize: string | null;
+  pageCount: number | null;
 };
 
 export type Product = {
-  id: string;
+  id: number;
+  /** Barcha havolalar va savat/sevimlilar kaliti — API tafsilotni slug bo'yicha beradi */
   slug: string;
-  title: Localized;
-  description: Localized;
-  brand: string;
-  categoryId: string;
+  title: string;
+  /** Chegirma hisobga olingan yakuniy narx */
   price: number;
-  /** Chegirmadan oldingi narx; chegirma yo'q bo'lsa null */
+  /** Chegirmagacha bo'lgan narx; chegirma yo'q bo'lsa null */
   oldPrice: number | null;
-  rating: number;
-  reviewsCount: number;
-  images: string[];
-  specs: ProductSpec[];
-  isNew: boolean;
-  isPopular: boolean;
+  /** Sotuvchining to'liq ismi — jismoniy tovardagi "brend" o'rnida */
+  seller: string;
+  posterUrl: string | null;
+  viewsCount: number;
+  document: DocumentMeta;
 };
 
-export type SortOption =
-  | "relevance"
-  | "price-asc"
-  | "price-desc"
-  | "rating"
-  | "new";
+export type ProductTag = {
+  id: number;
+  name: string;
+};
+
+export type Seller = {
+  id: number;
+  name: string;
+  imageUrl: string | null;
+};
+
+export type ProductDetail = Product & {
+  /** API'dan HTML ko'rinishida keladi */
+  description: string;
+  /** Turkum yo'li: `{ parent: "Taqdimotlar", name: "Biologiya" }` */
+  category: { slug: string; name: string; parent: string | null } | null;
+  /** Hujjat sahifalarining oldindan ko'rish rasmlari — galereya shu yerdan */
+  images: string[];
+  tags: ProductTag[];
+  sellerProfile: Seller | null;
+  soldCount: number;
+  /** ISO sana */
+  createdAt: string | null;
+  isOriginal: boolean;
+};
 
 export type ProductQuery = {
   q?: string;
+  /** Turkum **slug**'i — API id qabul qilmaydi (400 qaytaradi) */
   category?: string;
-  brand?: string[];
   minPrice?: number;
   maxPrice?: number;
-  rating?: number;
-  sort?: SortOption;
+  minPages?: number;
+  maxPages?: number;
+  /** Bitta kengaytma, masalan ".docx" — API vergul bilan ajratilganini tushunmaydi */
+  fileType?: string;
   page?: number;
   limit?: number;
 };
 
 export type ProductListResponse = {
   items: Product[];
+  /** API `count`ni 10 000 da to'xtatadi — undan yuqorisi taxminiy */
   total: number;
   page: number;
   hasMore: boolean;
-  /** Joriy filtrga mos keluvchi brendlar va narx chegaralari — filtr paneli uchun */
-  facets: {
-    brands: { name: string; count: number }[];
-    priceRange: { min: number; max: number };
-  };
 };
 
-/** Qidiruv dropdown javobi: matn takliflari + kategoriyalar + tovarlar */
+/** Qidiruv dropdown javobi: matn takliflari + turkumlar + tovarlar */
 export type SearchSuggestResponse = {
-  /** Tayyor qidiruv iboralari, masalan "apple quloqchinlar" (maks. 6 ta) */
+  /** Tayyor qidiruv iboralari (maks. 6 ta) */
   queries: string[];
   categories: {
-    id: string;
+    id: number;
     slug: string;
-    name: Localized;
-    /** "Texnika › Noutbuklar" ko'rinishidagi yo'l */
-    parentName: Localized | null;
+    name: string;
+    /** "Taqdimotlar" ko'rinishidagi ota-turkum nomi */
+    parentName: string | null;
   }[];
-  products: Pick<Product, "id" | "slug" | "title" | "price" | "images">[];
+  products: Pick<Product, "id" | "slug" | "title" | "price" | "posterUrl">[];
 };
 
 export type User = {
@@ -99,9 +131,10 @@ export type User = {
 export type OrderStatus = "delivered" | "shipping" | "cancelled";
 
 export type OrderItem = {
-  productId: string;
-  title: Localized;
-  image: string;
+  /** Tovar slug'i */
+  slug: string;
+  title: string;
+  image: string | null;
   price: number;
   quantity: number;
 };
@@ -117,6 +150,6 @@ export type Order = {
 };
 
 export type CartItem = {
-  productId: string;
+  slug: string;
   quantity: number;
 };

@@ -6,7 +6,11 @@ import type {
 
 /**
  * Client tomonidagi API chaqiruvlari.
- * Server Component'lar bu yerdan emas, `lib/mock-db.ts` dan foydalanadi.
+ *
+ * Bular loyihaning o'z `app/api/*` route'lariga boradi, to'g'ridan-to'g'ri
+ * `api.soff.uz` ga emas: shu qatlam tashqi API'ning majburiy `direction`
+ * parametri va snake_case javoblarini yashiradi, keshni serverda ushlab
+ * turadi. Server Component'lar esa `lib/soff-api.ts` dan foydalanadi.
  */
 
 async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {

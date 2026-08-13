@@ -4,30 +4,34 @@ import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@heroui/react";
-import { Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
+import { FileText, ShoppingCart, Trash2 } from "lucide-react";
 import { Container } from "@/components/common/container";
 import { Empty } from "@/components/common/empty";
 import { CheckoutModal } from "@/components/cart/checkout-modal";
-import { useHydrated, useLocalized, useUserId } from "@/hooks/use-app-user";
-import { useProductsByIds } from "@/hooks/use-products-by-ids";
+import { useHydrated, useUserId } from "@/hooks/use-app-user";
+import { useProductsBySlugs } from "@/hooks/use-products-by-slugs";
 import { useCart, useCartStore } from "@/store/cart";
-import { formatPrice } from "@/lib/format";
+import { formatFileType, formatPrice } from "@/lib/format";
 import type { Locale } from "@/types";
 
+/**
+ * Savat.
+ *
+ * Har bir element bittadan — sotiladigan narsa raqamli hujjat, uni ikki
+ * nusxada olishning ma'nosi yo'q. Shu sabab son o'zgartirgich yo'q.
+ */
 export default function CartPage() {
   const t = useTranslations("cart");
   const locale = useLocale() as Locale;
-  const localized = useLocalized();
   const hydrated = useHydrated();
 
   const userId = useUserId();
   const items = useCart(userId);
-  const setQuantity = useCartStore((state) => state.setQuantity);
   const remove = useCartStore((state) => state.remove);
   const clear = useCartStore((state) => state.clear);
 
-  const { data: products = [], isPending } = useProductsByIds(
-    items.map((item) => item.productId),
+  const { data: products = [], isPending } = useProductsBySlugs(
+    items.map((item) => item.slug),
   );
 
   // Savat localStorage'dan o'qiladi — hydration tugamaguncha skeleton
@@ -68,18 +72,12 @@ export default function CartPage() {
     );
   }
 
-  const rows = items
-    .map((item) => ({
-      item,
-      product: products.find((product) => product.id === item.productId),
-    }))
-    .filter((row) => row.product);
-
-  const total = rows.reduce(
-    (sum, row) => sum + (row.product?.price ?? 0) * row.item.quantity,
-    0,
+  const rows = products.filter((product) =>
+    items.some((item) => item.slug === product.slug),
   );
-  const count = items.reduce((sum, item) => sum + item.quantity, 0);
+
+  const total = rows.reduce((sum, product) => sum + product.price, 0);
+  const count = rows.length;
 
   return (
     <Container className="py-6 pb-[calc(7rem+var(--bottom-nav-h))] lg:pb-6">
@@ -96,59 +94,64 @@ export default function CartPage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <ul className="space-y-3">
-          {rows.map(({ item, product }) => {
-            if (!product) return null;
-            return (
-              <li
-                key={product.id}
-                className="border-border bg-surface flex gap-3 rounded-xl border p-3"
+          {rows.map((product) => (
+            <li
+              key={product.slug}
+              className="border-border bg-surface flex gap-3 rounded-xl border p-3"
+            >
+              <Link
+                href={`/product/${product.slug}`}
+                className="bg-surface-secondary relative size-20 shrink-0 overflow-hidden rounded-lg sm:size-24"
               >
-                <Link
-                  href={`/product/${product.slug}`}
-                  className="bg-surface-secondary relative size-20 shrink-0 overflow-hidden rounded-lg sm:size-24"
-                >
+                {product.posterUrl ? (
                   <Image
-                    src={product.images[0]}
+                    src={product.posterUrl}
                     alt=""
                     fill
                     sizes="96px"
-                    className="object-cover"
+                    className="object-cover object-top"
                   />
-                </Link>
+                ) : (
+                  <span className="text-muted flex h-full items-center justify-center">
+                    <FileText className="size-6" aria-hidden />
+                  </span>
+                )}
+              </Link>
 
-                <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
-                  <div className="flex items-start justify-between gap-3">
-                    <Link
-                      href={`/product/${product.slug}`}
-                      className="hover:text-accent line-clamp-2 text-sm transition-colors"
-                    >
-                      {localized(product.title)}
-                    </Link>
-                    <button
-                      type="button"
-                      aria-label={t("remove")}
-                      onClick={() => remove(userId, product.id)}
-                      className="text-muted hover:text-danger -mr-1 -mt-1 flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors"
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <QuantityStepper
-                      value={item.quantity}
-                      onChange={(quantity) =>
-                        setQuantity(userId, product.id, quantity)
-                      }
-                    />
-                    <span className="font-semibold">
-                      {formatPrice(product.price * item.quantity, locale)}
-                    </span>
-                  </div>
+              <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+                <div className="flex items-start justify-between gap-3">
+                  <Link
+                    href={`/product/${product.slug}`}
+                    className="hover:text-accent line-clamp-2 text-sm transition-colors"
+                  >
+                    {product.title}
+                  </Link>
+                  <button
+                    type="button"
+                    aria-label={t("remove")}
+                    onClick={() => remove(userId, product.slug)}
+                    className="text-muted hover:text-danger -mr-1 -mt-1 flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors"
+                  >
+                    <Trash2 className="size-4" />
+                  </button>
                 </div>
-              </li>
-            );
-          })}
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-muted text-xs">
+                    {[
+                      formatFileType(product.document.fileType),
+                      product.document.fileSize,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                  <span className="font-semibold">
+                    {formatPrice(product.price, locale)}
+                  </span>
+                </div>
+              </div>
+            </li>
+          ))}
         </ul>
 
         {/* Yakuniy summa — desktopda yon panel */}
@@ -167,7 +170,7 @@ export default function CartPage() {
             </div>
 
             <div className="mt-4">
-              <CheckoutModal items={items} products={products} total={total} />
+              <CheckoutModal products={rows} total={total} />
             </div>
           </div>
         </aside>
@@ -182,41 +185,9 @@ export default function CartPage() {
               {formatPrice(total, locale)}
             </span>
           </div>
-          <CheckoutModal items={items} products={products} total={total} />
+          <CheckoutModal products={rows} total={total} />
         </div>
       </div>
     </Container>
-  );
-}
-
-function QuantityStepper({
-  value,
-  onChange,
-}: {
-  value: number;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <div className="border-border flex items-center gap-1 rounded-lg border p-0.5">
-      <Button
-        isIconOnly
-        variant="ghost"
-        size="sm"
-        aria-label="−"
-        onPress={() => onChange(value - 1)}
-      >
-        <Minus className="size-4" />
-      </Button>
-      <span className="min-w-8 text-center text-sm font-medium">{value}</span>
-      <Button
-        isIconOnly
-        variant="ghost"
-        size="sm"
-        aria-label="+"
-        onPress={() => onChange(value + 1)}
-      >
-        <Plus className="size-4" />
-      </Button>
-    </div>
   );
 }

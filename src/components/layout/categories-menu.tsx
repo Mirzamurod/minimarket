@@ -6,7 +6,6 @@ import { cn } from "@heroui/react";
 import { ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { Container } from "@/components/common/container";
-import { useLocalized } from "@/hooks/use-app-user";
 import { useBodyScrollLock } from "@/hooks/use-body-scroll-lock";
 import type { CategoryTree } from "@/types";
 
@@ -29,7 +28,6 @@ export function CategoriesMenu({
   onClose: () => void;
 }) {
   const t = useTranslations("catalog");
-  const localized = useLocalized();
   const [activeId, setActiveId] = useState(categories[0]?.id ?? "");
 
   useBodyScrollLock(isOpen);
@@ -82,7 +80,7 @@ export function CategoriesMenu({
                           : "hover:bg-surface-secondary",
                       )}
                     >
-                      <span className="truncate">{localized(category.name)}</span>
+                      <span className="truncate">{category.name}</span>
                       <ChevronRight
                         className="text-muted size-4 shrink-0"
                         aria-hidden
@@ -101,7 +99,7 @@ export function CategoriesMenu({
                       onClick={onClose}
                       className="hover:text-accent mb-3 inline-flex items-center gap-1 text-base font-semibold transition-colors"
                     >
-                      {localized(active.name)}
+                      {active.name}
                       <ChevronRight className="size-4" aria-hidden />
                     </Link>
                     <ul className="grid grid-cols-2 content-start gap-x-6 gap-y-1 lg:grid-cols-3">
@@ -112,7 +110,7 @@ export function CategoriesMenu({
                             onClick={onClose}
                             className="text-muted hover:text-foreground block truncate py-1.5 text-sm transition-colors"
                           >
-                            {localized(child.name)}
+                            {child.name}
                           </Link>
                         </li>
                       ))}

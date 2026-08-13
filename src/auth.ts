@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { authConfig } from "@/auth.config";
-import { verifyCredentials } from "@/lib/mock-db";
+import { verifyCredentials } from "@/lib/mock-auth";
 import { signInSchema } from "@/lib/validation";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({

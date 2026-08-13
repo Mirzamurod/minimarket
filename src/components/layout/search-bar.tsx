@@ -8,7 +8,7 @@ import { ArrowUpLeft, ArrowUpRight, Clock, Search, Tag, X } from "lucide-react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { CategoryIcon } from "@/components/common/category-icon";
 import { useSearchSuggest } from "@/hooks/use-search-suggest";
-import { useLocalized, useUserId } from "@/hooks/use-app-user";
+import { useUserId } from "@/hooks/use-app-user";
 import { useSearchHistory, useSearchHistoryStore } from "@/store/search-history";
 import { matches } from "@/lib/search";
 import { formatPrice } from "@/lib/format";
@@ -17,11 +17,12 @@ import type { CategoryTree, Locale, SearchSuggestResponse } from "@/types";
 /**
  * Qidiruv maydoni va uning taklif oynasi (Uzum uslubida).
  *
- * Dropdown 3 blokdan iborat:
+ * Dropdown 4 blokdan iborat:
  *  1. oxirgi qidiruvlar — yozilgan matnga mos keladiganlari; mos kelmasa blok
  *     butunlay ko'rsatilmaydi;
- *  2. tegishli kategoriyalar — maks. 4 ta;
- *  3. tegishli tovarlar — maks. 4 ta.
+ *  2. tayyor qidiruv iboralari — maks. 6 ta;
+ *  3. tegishli turkumlar — maks. 4 ta;
+ *  4. tegishli mahsulotlar — maks. 4 ta.
  *
  * Ikki ko'rinishi bor va mantiq bitta joyda qoladi:
  *  - `dropdown`   — desktop: maydon ostidan tushadigan panel;
@@ -76,7 +77,6 @@ export function SearchBar({
   const t = useTranslations("search");
   const tHeader = useTranslations("header");
   const locale = useLocale() as Locale;
-  const localized = useLocalized();
   const router = useRouter();
 
   const userId = useUserId();
@@ -388,11 +388,11 @@ export function SearchBar({
                       <span className="truncate">
                         {category.parentName ? (
                           <span className="text-muted">
-                            {localized(category.parentName)}
+                            {category.parentName}
                             {" › "}
                           </span>
                         ) : null}
-                        {localized(category.name)}
+                        {category.name}
                       </span>
                     </button>
                   );
@@ -419,16 +419,20 @@ export function SearchBar({
                         className={rowClass(activeIndex === index)}
                         onClick={() => open(`/product/${product.slug}`)}
                       >
-                        <Image
-                          src={product.images[0]}
-                          alt=""
-                          width={48}
-                          height={48}
-                          className="size-12 shrink-0 rounded-md object-cover"
-                        />
+                        {product.posterUrl ? (
+                          <Image
+                            src={product.posterUrl}
+                            alt=""
+                            width={48}
+                            height={48}
+                            className="size-12 shrink-0 rounded-md object-cover object-top"
+                          />
+                        ) : (
+                          <span className="bg-surface-secondary size-12 shrink-0 rounded-md" />
+                        )}
                         <span className="min-w-0 flex-1">
                           <span className="line-clamp-2 text-xs">
-                            {localized(product.title)}
+                            {product.title}
                           </span>
                           <span className="mt-0.5 block text-xs font-semibold">
                             {formatPrice(product.price, locale)}
@@ -461,7 +465,7 @@ export function SearchBar({
                     className="border-border bg-surface hover:border-accent flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs transition-colors"
                   >
                     <CategoryIcon name={category.icon} className="size-3.5" />
-                    {localized(category.name)}
+                    {category.name}
                   </Link>
                 ))}
               </div>

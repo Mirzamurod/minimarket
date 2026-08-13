@@ -6,7 +6,7 @@ import { Providers } from "@/components/providers";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { MobileNav } from "@/components/layout/mobile-nav";
-import { getCategoryTree } from "@/lib/mock-db";
+import { getCategoryTree } from "@/lib/soff-api";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -17,11 +17,11 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: {
-    default: "MiniMarket — onlayn bozor",
-    template: "%s · MiniMarket",
+    default: "Soff Market — tayyor ilmiy resurslar",
+    template: "%s · Soff Market",
   },
   description:
-    "MiniMarket — elektronika, kiyim, maishiy texnika va boshqa minglab tovarlar.",
+    "Taqdimotlar, kurs ishlari, testlar, referatlar va boshqa tayyor o'quv materiallari.",
 };
 
 /**
@@ -51,7 +51,7 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) notFound();
 
   // Kategoriyalar butun sayt bo'ylab kerak (header menyusi va mobil katalog)
-  const categories = getCategoryTree();
+  const categories = await getCategoryTree();
 
   return (
     <html

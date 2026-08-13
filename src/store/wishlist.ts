@@ -4,7 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 /**
- * Sevimlilar.
+ * Sevimlilar — tovar slug'lari ro'yxati.
  *
  * Data user'ga bog'langan, lekin `persist` kaliti store yaratilganda bir marta
  * belgilanadi — shuning uchun dinamik kalit o'rniga bitta store ichida
@@ -16,8 +16,8 @@ const EMPTY: string[] = [];
 
 type WishlistState = {
   byUser: Record<string, string[]>;
-  toggle: (userId: string, productId: string) => void;
-  remove: (userId: string, productId: string) => void;
+  toggle: (userId: string, slug: string) => void;
+  remove: (userId: string, slug: string) => void;
   clear: (userId: string) => void;
 };
 
@@ -26,21 +26,21 @@ export const useWishlistStore = create<WishlistState>()(
     (set) => ({
       byUser: {},
 
-      toggle: (userId, productId) =>
+      toggle: (userId, slug) =>
         set((state) => {
           const current = state.byUser[userId] ?? EMPTY;
-          const next = current.includes(productId)
-            ? current.filter((id) => id !== productId)
-            : [productId, ...current];
+          const next = current.includes(slug)
+            ? current.filter((item) => item !== slug)
+            : [slug, ...current];
           return { byUser: { ...state.byUser, [userId]: next } };
         }),
 
-      remove: (userId, productId) =>
+      remove: (userId, slug) =>
         set((state) => ({
           byUser: {
             ...state.byUser,
             [userId]: (state.byUser[userId] ?? EMPTY).filter(
-              (id) => id !== productId,
+              (item) => item !== slug,
             ),
           },
         })),
@@ -48,7 +48,7 @@ export const useWishlistStore = create<WishlistState>()(
       clear: (userId) =>
         set((state) => ({ byUser: { ...state.byUser, [userId]: [] } })),
     }),
-    { name: "minimarket:wishlist" },
+    { name: "soff:wishlist:v2" },
   ),
 );
 

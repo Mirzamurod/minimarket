@@ -1,22 +1,21 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { delay, getProductsByIds } from "@/lib/mock-db";
+import { getProductsBySlugs } from "@/lib/soff-api";
 
 /**
- * Bir nechta tovarni id'lari bo'yicha olish.
+ * Bir nechta tovarni slug'lari bo'yicha olish.
  *
- * Savat va sevimlilar `localStorage`da faqat id'larni saqlaydi — tovar
- * ma'lumotlari shu endpoint orqali olinadi.
- * (`/api/products/batch` statik segment, shuning uchun `[id]` route'idan oldin
- * mos keladi.)
+ * Savat va sevimlilar `localStorage`da faqat slug saqlaydi. Soff API'da
+ * "bir nechta id bo'yicha" endpoint yo'q, shuning uchun bu yerda har biri
+ * uchun `documents/{slug}/` ga parallel so'rov ketadi va natija bitta
+ * javobda qaytadi — brauzer tomondan N ta so'rov o'rniga bitta.
  */
 export async function GET(request: NextRequest) {
-  const ids = (request.nextUrl.searchParams.get("ids") ?? "")
+  const slugs = (request.nextUrl.searchParams.get("slugs") ?? "")
     .split(",")
-    .map((id) => id.trim())
+    .map((slug) => slug.trim())
     .filter(Boolean);
 
-  if (ids.length === 0) return NextResponse.json([]);
+  if (slugs.length === 0) return NextResponse.json([]);
 
-  await delay(150);
-  return NextResponse.json(getProductsByIds(ids));
+  return NextResponse.json(await getProductsBySlugs(slugs));
 }

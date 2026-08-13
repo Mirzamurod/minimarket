@@ -8,7 +8,7 @@ import type { Product } from "@/types";
 /**
  * Mobil "sotib olish" paneli.
  *
- * Tovar sahifasida xarid bloki tavsif va xarakteristikalar orasida qolib
+ * Mahsulot sahifasida xarid bloki tavsif va xarakteristikalar orasida qolib
  * ketadi — mobilda uzoq sahifada u ekrandan chiqib ketadi. Shuning uchun
  * narx va harakat pastda doim ko'rinib turadi (pastki navigatsiya ustida).
  */
@@ -21,9 +21,9 @@ export function MobileBuyBar({ product }: { product: Product }) {
           oldValue={product.oldPrice}
           className="min-w-0 flex-1"
         />
-        <WishButton productId={product.id} />
+        <WishButton slug={product.slug} />
         <div className="w-[46%] max-w-[220px]">
-          <AddToCartButton productId={product.id} fullWidth />
+          <AddToCartButton slug={product.slug} fullWidth />
         </div>
       </div>
     </div>

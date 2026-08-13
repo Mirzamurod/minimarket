@@ -15,11 +15,11 @@ import { useWishlist, useWishlistStore } from "@/store/wishlist";
  * sahifasiga emas).
  */
 export function WishButton({
-  productId,
+  slug,
   className,
   size = "md",
 }: {
-  productId: string;
+  slug: string;
   className?: string;
   size?: "sm" | "md";
 }) {
@@ -33,7 +33,7 @@ export function WishButton({
   const wishlist = useWishlist(userId);
   const toggle = useWishlistStore((state) => state.toggle);
 
-  const isActive = hydrated && isAuthenticated && wishlist.includes(productId);
+  const isActive = hydrated && isAuthenticated && wishlist.includes(slug);
 
   return (
     <button
@@ -49,7 +49,7 @@ export function WishButton({
           );
           return;
         }
-        toggle(userId, productId);
+        toggle(userId, slug);
       }}
       className={cn(
         "flex items-center justify-center rounded-full transition-colors duration-150",

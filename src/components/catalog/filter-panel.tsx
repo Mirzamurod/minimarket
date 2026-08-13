@@ -2,32 +2,40 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Button, Checkbox, cn } from "@heroui/react";
-import { Star } from "lucide-react";
-import { useLocalized } from "@/hooks/use-app-user";
-import { formatNumber } from "@/lib/format";
-import { hasActiveFilters, type CatalogFilters } from "@/lib/catalog-params";
-import type { CategoryTree, ProductListResponse } from "@/types";
+import { Button, cn } from "@heroui/react";
+import { formatFileType } from "@/lib/format";
+import {
+  FILE_TYPES,
+  PAGE_RANGES,
+  hasActiveFilters,
+  type CatalogFilters,
+} from "@/lib/catalog-params";
+import type { Category } from "@/types";
 
-const RATING_STEPS = [4.5, 4, 3.5];
-const VISIBLE_BRANDS = 8;
-
+/**
+ * Katalog filtrlari.
+ *
+ * Filtrlar to'plami API imkoniyatiga qarab tanlangan. Brend va reyting yo'q —
+ * ular Soff ma'lumot modelida umuman mavjud emas; ularning o'rnida bu domenga
+ * mos ikkita filtr turadi: **fayl turi** va **hujjat hajmi** (sahifalar soni).
+ *
+ * Fayl turi bir tanlovli, chunki `content_extensions` bitta qiymat qabul
+ * qiladi — vergul bilan yozilganda API 0 natija qaytaradi.
+ */
 export function FilterPanel({
   filters,
-  facets,
   categories,
+  activeBranch,
   onChange,
   onReset,
 }: {
   filters: CatalogFilters;
-  facets: ProductListResponse["facets"];
-  categories: CategoryTree[];
+  categories: Category[];
+  activeBranch: { parentSlug: string; children: Category[] } | null;
   onChange: (patch: Partial<CatalogFilters>) => void;
   onReset: () => void;
 }) {
   const t = useTranslations("catalog");
-  const localized = useLocalized();
-  const [showAllBrands, setShowAllBrands] = useState(false);
 
   // Narx maydonlari lokal holatda — har bosishda so'rov ketmasligi uchun
   // faqat "Enter" yoki fokus yo'qolganda qo'llanadi.
@@ -45,6 +53,10 @@ export function FilterPanel({
     setMaxPrice(filters.maxPrice?.toString() ?? "");
   }
 
+  /**
+   * API narx filtrini faqat juft holda qo'llaydi, shuning uchun "dan" yolg'iz
+   * qoldirilsa "gacha" ni yuqori chegara bilan to'ldiramiz.
+   */
   const applyPrice = () => {
     const min = minPrice === "" ? undefined : Number(minPrice);
     const max = maxPrice === "" ? undefined : Number(maxPrice);
@@ -54,20 +66,6 @@ export function FilterPanel({
       maxPrice: Number.isFinite(max) ? max : undefined,
     });
   };
-
-  const brands = showAllBrands
-    ? facets.brands
-    : facets.brands.slice(0, VISIBLE_BRANDS);
-
-  const activeCategory = categories
-    .flatMap((parent) => [parent, ...parent.children])
-    .find((category) => category.slug === filters.category);
-  const activeParent = activeCategory
-    ? (categories.find(
-        (parent) =>
-          parent.id === activeCategory.parentId || parent.id === activeCategory.id,
-      ) ?? null)
-    : null;
 
   return (
     // `space-y-*` ataylab yo'q: bo'limlar orasidagi masofani
@@ -97,26 +95,26 @@ export function FilterPanel({
             </FilterLink>
           </li>
           {categories.map((parent) => {
-            const isOpen = activeParent?.id === parent.id;
+            const isOpen = activeBranch?.parentSlug === parent.slug;
             return (
               <li key={parent.id}>
                 <FilterLink
                   isActive={filters.category === parent.slug}
                   onClick={() => onChange({ category: parent.slug })}
                 >
-                  {localized(parent.name)}
+                  {parent.name}
                 </FilterLink>
 
-                {isOpen ? (
-                  <ul className="border-separator ml-2 space-y-0.5 border-l pl-2">
-                    {parent.children.map((child) => (
+                {isOpen && activeBranch.children.length > 0 ? (
+                  <ul className="filter-subcats border-separator ml-2 max-h-64 space-y-0.5 overflow-y-auto border-l pl-2">
+                    {activeBranch.children.map((child) => (
                       <li key={child.id}>
                         <FilterLink
                           isActive={filters.category === child.slug}
                           onClick={() => onChange({ category: child.slug })}
                           size="sm"
                         >
-                          {localized(child.name)}
+                          {child.name}
                         </FilterLink>
                       </li>
                     ))}
@@ -135,7 +133,7 @@ export function FilterPanel({
             value={minPrice}
             onChange={setMinPrice}
             onApply={applyPrice}
-            placeholder={formatNumber(facets.priceRange.min)}
+            placeholder="0"
             label={t("priceFrom")}
           />
           <span className="text-muted">—</span>
@@ -143,77 +141,45 @@ export function FilterPanel({
             value={maxPrice}
             onChange={setMaxPrice}
             onApply={applyPrice}
-            placeholder={formatNumber(facets.priceRange.max)}
+            placeholder="500 000"
             label={t("priceTo")}
           />
         </div>
       </FilterGroup>
 
-      {/* Reyting */}
-      <FilterGroup title={t("rating")} withDivider>
+      {/* Fayl turi */}
+      <FilterGroup title={t("fileType")} withDivider>
         <div className="flex flex-wrap gap-2">
-          {RATING_STEPS.map((step) => (
-            <button
-              key={step}
-              type="button"
+          {FILE_TYPES.map((type) => (
+            <Chip
+              key={type}
+              isActive={filters.fileType === type}
               onClick={() =>
-                onChange({ rating: filters.rating === step ? undefined : step })
+                onChange({ fileType: filters.fileType === type ? undefined : type })
               }
-              className={cn(
-                "rating-chip flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs",
-                filters.rating === step
-                  ? "border-accent bg-accent-soft text-accent-soft-foreground"
-                  : "border-border hover:border-accent",
-              )}
             >
-              <Star className="fill-warning text-warning size-3.5" aria-hidden />
-              {t("ratingFrom", { value: step })}
-            </button>
+              {formatFileType(type)}
+            </Chip>
           ))}
         </div>
       </FilterGroup>
 
-      {/* Brendlar */}
-      {facets.brands.length > 0 ? (
-        <FilterGroup title={t("brand")} withDivider>
-          <div className="space-y-1.5">
-            {brands.map((brand) => (
-              <Checkbox
-                key={brand.name}
-                className="brand-checkbox-row"
-                isSelected={filters.brand.includes(brand.name)}
-                onChange={(isSelected) =>
-                  onChange({
-                    brand: isSelected
-                      ? [...filters.brand, brand.name]
-                      : filters.brand.filter((item) => item !== brand.name),
-                  })
-                }
-              >
-                <Checkbox.Control>
-                  <Checkbox.Indicator />
-                </Checkbox.Control>
-                <Checkbox.Content className="text-sm">
-                  {brand.name}{" "}
-                  <span className="text-muted">({brand.count})</span>
-                </Checkbox.Content>
-              </Checkbox>
-            ))}
-
-            {facets.brands.length > VISIBLE_BRANDS ? (
-              <button
-                type="button"
-                className="text-accent pt-1 text-sm font-medium"
-                onClick={() => setShowAllBrands((value) => !value)}
-              >
-                {showAllBrands
-                  ? "−"
-                  : `+${facets.brands.length - VISIBLE_BRANDS}`}
-              </button>
-            ) : null}
-          </div>
-        </FilterGroup>
-      ) : null}
+      {/* Hujjat hajmi */}
+      <FilterGroup title={t("pageCount")} withDivider>
+        <div className="flex flex-wrap gap-2">
+          {PAGE_RANGES.map((range) => (
+            <Chip
+              key={range.id}
+              isActive={filters.pages === range.id}
+              onClick={() =>
+                onChange({ pages: filters.pages === range.id ? undefined : range.id })
+              }
+            >
+              {t("pageRange", { min: range.min, max: range.max })}
+            </Chip>
+          ))}
+        </div>
+      </FilterGroup>
     </div>
   );
 }
@@ -236,6 +202,33 @@ function FilterGroup({
       <h3 className="filter-heading mb-2.5">{title}</h3>
       {children}
     </section>
+  );
+}
+
+/** Bir tanlovli filtr belgisi (fayl turi, hujjat hajmi) */
+function Chip({
+  isActive,
+  onClick,
+  children,
+}: {
+  isActive: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={isActive}
+      className={cn(
+        "rating-chip rounded-lg border px-2.5 py-1.5 text-xs",
+        isActive
+          ? "border-accent bg-accent-soft text-accent-soft-foreground font-medium"
+          : "border-border hover:border-accent",
+      )}
+    >
+      {children}
+    </button>
   );
 }
 

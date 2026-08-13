@@ -9,8 +9,9 @@ const EMPTY: Order[] = [];
 /**
  * Checkout'da yaratilgan buyurtmalar.
  *
- * Baza yo'q, shuning uchun yangi buyurtmalar client'da saqlanadi va profilda
- * serverdagi mock buyurtmalar bilan birlashtirib ko'rsatiladi.
+ * Soff API'da buyurtma yaratish `POST` orqali va avtorizatsiya talab qiladi,
+ * loyiha esa faqat GET bilan ishlaydi — shuning uchun buyurtmalar client'da
+ * saqlanadi va profilda shu yerdan o'qiladi.
  */
 
 type OrdersState = {
@@ -25,8 +26,6 @@ export const useOrdersStore = create<OrdersState>()(
 
       create: (userId, items) => {
         const order: Order = {
-          // Mock buyurtmalar 1040 dan boshlanadi — yangilari ular bilan
-          // to'qnashmasligi uchun vaqt belgisidan olinadi.
           id: String(2000 + (Date.now() % 100000)),
           userId,
           createdAt: new Date().toISOString(),
@@ -45,7 +44,7 @@ export const useOrdersStore = create<OrdersState>()(
         return order;
       },
     }),
-    { name: "minimarket:orders" },
+    { name: "soff:orders:v2" },
   ),
 );
 
