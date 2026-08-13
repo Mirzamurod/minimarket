@@ -188,8 +188,14 @@ function mapCategory(raw: RawCategory): Category {
 // Turkumlar
 // ---------------------------------------------------------------------------
 
-/** Mega-menyuda har bir turkum ostida ko'rsatiladigan sub-turkumlar soni */
-const MENU_CHILDREN = 8;
+/**
+ * Mega-menyuda har bir turkum ostida ko'rsatiladigan sub-turkumlar soni.
+ *
+ * Hammasini yuborib bo'lmaydi — jami ~1700 ta turkum bor va bu 116 KB'lik
+ * payload bo'lardi. 18 ta uch ustunda olti qator bo'ladi va menyu balandligini
+ * chap ustundagi 24 ta bo'limga yaqinlashtiradi.
+ */
+const MENU_CHILDREN = 18;
 
 export async function getParentCategories(): Promise<Category[]> {
   const payload = await fetchSoff<unknown>("/api/v1/customer/four-child", {}, CATEGORY_TTL);

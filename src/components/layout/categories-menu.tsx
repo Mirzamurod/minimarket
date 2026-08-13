@@ -28,7 +28,7 @@ export function CategoriesMenu({
   onClose: () => void;
 }) {
   const t = useTranslations("catalog");
-  const [activeId, setActiveId] = useState(categories[0]?.id ?? "");
+  const [activeId, setActiveId] = useState(categories[0]?.id ?? 0);
 
   useBodyScrollLock(isOpen);
 
@@ -63,9 +63,19 @@ export function CategoriesMenu({
       <div className="fixed inset-x-0 top-(--header-h) z-40 hidden md:block">
         <div className="border-border bg-overlay border-b shadow-lg">
           <Container className="py-4">
-            <div className="grid max-h-[70vh] grid-cols-[minmax(200px,260px)_1fr] gap-6 overflow-y-auto">
-              {/* Ota-kategoriyalar */}
-              <ul className="border-separator border-r pr-4">
+            {/*
+              Skroll har bir ustunda alohida. Avval u grid'ning o'zida edi va
+              ota-turkumlar ro'yxatini pastga surganda o'ng ustun ham
+              ko'tarilib ketardi.
+
+              Balandlik cheklovi ham ustunlarning o'zida: grid'dagi
+              `max-height` qator balandligini qisqartirmaydi — qator kontent
+              bo'yicha o'lchanadi va konteynerdan toshib chiqadi, natijada
+              `overflow` umuman ishga tushmaydi.
+            */}
+            <div className="grid grid-cols-[minmax(200px,260px)_1fr] gap-6">
+              {/* Ota-turkumlar */}
+              <ul className="border-separator max-h-[70vh] overflow-y-auto overscroll-contain border-r pr-4">
                 {categories.map((category) => (
                   <li key={category.id}>
                     <Link
@@ -90,8 +100,8 @@ export function CategoriesMenu({
                 ))}
               </ul>
 
-              {/* Tanlangan kategoriyaning bolalari */}
-              <div>
+              {/* Tanlangan turkumning sub-turkumlari */}
+              <div className="max-h-[70vh] overflow-y-auto overscroll-contain pr-1">
                 {active ? (
                   <>
                     <Link
