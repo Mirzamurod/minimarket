@@ -91,8 +91,13 @@ export default async function ProductPage({
         Ustunlar aniq kengliklarda va markazga tekislangan. Aks holda keng
         ekranda galereya butun bo'sh joyni egallab, 900px'lik rasm chiqadi va
         o'ng ustun bo'shab qoladi.
+
+        `items-start` — grid'ning standart `stretch` qiymati galereyani o'ng
+        ustun balandligiga cho'zib, uning aspect-ratio'sini buzardi. Grid'da
+        `align-items` faqat vertikal o'qqa ta'sir qiladi, shuning uchun bu
+        bir ustunli mobil ko'rinishga zarar bermaydi.
       */}
-      <div className="product-top-grid grid gap-6 lg:grid-cols-[minmax(0,520px)_minmax(0,460px)] lg:gap-12">
+      <div className="product-top-grid grid items-start gap-6 lg:grid-cols-[minmax(0,520px)_minmax(0,460px)] lg:gap-12">
         <ProductGallery
           images={images}
           alt={product.title}

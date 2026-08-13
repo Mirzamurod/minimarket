@@ -52,10 +52,10 @@ export function ProductCard({
       )}
     >
       {/*
-        Hujjat posteri. `object-contain`: poster — bu slayd yoki sahifaning
-        oldindan ko'rinishi, uni kesib tashlash matnni yo'qotadi. Nisbatlar
-        turlicha (16:9 slayd, A4 sahifa), shuning uchun ortiqcha joy fon
-        rangi bilan to'ldiriladi.
+        Hujjat posteri. Nisbatlar turlicha (keng slayd, tik A4 sahifa), shuning
+        uchun ramka `object-cover` bilan to'liq to'ldiriladi — `object-contain`
+        gridda notekis bo'sh joylar qoldirardi. `object-top`: sarlavha matni
+        odatda tepada bo'ladi, ya'ni kesilish pastdan ketadi.
       */}
       <div className="bg-surface-secondary relative aspect-[4/3] overflow-hidden rounded-t-[22px]">
         {product.posterUrl ? (
@@ -64,7 +64,7 @@ export function ProductCard({
             alt={product.title}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-            className="object-contain transition-transform duration-200 md:group-hover:scale-[1.03]"
+            className="object-cover object-top transition-transform duration-200 md:group-hover:scale-[1.03]"
           />
         ) : (
           <div className="text-muted flex h-full items-center justify-center">
